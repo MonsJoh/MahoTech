@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAHOTECH — Your Website Is Bleeding Money</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="icon" type="image/x-icon" href="logo.png">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:       #07040f;
+      --bg2:      #0e0a1a;
+      --purple:   #7c3aed;
+      --purple2:  #9f67ff;
+      --purple3:  #c084fc;
+      --pink:     #e879f9;
+      --cyan:     #22d3ee;
+      --white:    #f8f5ff;
+      --white2:   rgba(248,245,255,0.72);
+      --white3:   rgba(248,245,255,0.38);
+      --white4:   rgba(248,245,255,0.1);
+      --glass:    rgba(255,255,255,0.04);
+      --glass2:   rgba(255,255,255,0.07);
+      --border:   rgba(255,255,255,0.09);
+      --border2:  rgba(160,100,255,0.35);
+      --red:      #f87171;
+      --green:    #4ade80;
+      --font-h:   'Syne', sans-serif;
+      --font-b:   'DM Sans', sans-serif;
+    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:var(--font-b); background:var(--bg); color:var(--white); overflow-x:hidden; min-height:100vh; }
+
+    /* ── THREE.JS CANVAS ── */
+    #threejs-canvas {
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+    }
+
+    /* ── HERO CANVAS ── */
+    #hero-canvas {
+      position:absolute; top:0; left:0; width:100%; height:100%;
+      z-index:1; pointer-events:none;
+    }
+
+    /* NOISE GRAIN */
+    body::after {
+      content:''; position:fixed; inset:0; z-index:1; pointer-events:none; opacity:.025;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size:180px 180px;
+    }
+
+    /* ── TICKER ── */
+    .ticker {
+      position:fixed; top:0; left:0; right:0; z-index:600; height:28px;
+      display:flex; align-items:center; overflow:hidden;
+      background:linear-gradient(90deg, rgba(124,58,237,0.92) 0%, rgba(168,85,247,0.92) 50%, rgba(124,58,237,0.92) 100%);
+      backdrop-filter:blur(12px); border-bottom:1px solid var(--border2);
+    }
+    .ticker-track { display:flex; white-space:nowrap; animation:tickScroll 22s linear infinite; }
+    .ticker-item { font-family:var(--font-h); font-size:.58rem; font-weight:600; color:#fff; padding:0 2rem; letter-spacing:.14em; text-transform:uppercase; display:inline-flex; align-items:center; gap:.5rem; }
+    .ticker-item::before { content:'✦'; font-size:.48rem; opacity:.7; }
+    @keyframes tickScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+    /* ── NAV ── */
+    nav { position:fixed; top:28px; left:0; right:0; z-index:500; padding:.75rem 1.5rem; }
+    .nav-inner {
+      max-width:1280px; margin:0 auto; width:100%;
+      display:flex; align-items:center; justify-content:space-between;
+      background:rgba(10,6,22,0.75); backdrop-filter:blur(24px) saturate(200%);
+      border:1px solid var(--border); border-radius:14px; padding:.6rem 1.25rem;
+      box-shadow:0 8px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .logo-text { font-family:var(--font-h); font-size:1.25rem; font-weight:800; letter-spacing:.04em; color:var(--white); text-decoration:none; }
+    .logo-text span { background:linear-gradient(135deg, var(--purple2), var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .nav-links { display:flex; gap:1.75rem; list-style:none; align-items:center; }
+    .nav-links a { color:var(--white3); font-size:.8rem; font-weight:500; text-decoration:none; letter-spacing:.04em; transition:color .2s; }
+    .nav-links a:hover { color:var(--white); }
+    .nav-right { display:flex; align-items:center; gap:.65rem; }
+    .nav-lang { display:flex; gap:.3rem; }
+    .nav-lang-btn {
+      background:transparent; border:1px solid var(--border); color:var(--white3);
+      font-family:var(--font-h); font-size:.6rem; font-weight:700; letter-spacing:.08em;
+      padding:.28rem .6rem; border-radius:6px; cursor:pointer; transition:all .2s; text-transform:uppercase;
+    }
+    .nav-lang-btn.active, .nav-lang-btn:hover { background:var(--purple); border-color:var(--purple2); color:#fff; }
+    .nav-wa {
+      display:inline-flex; align-items:center; gap:.4rem; padding:.45rem 1rem;
+      background:linear-gradient(135deg, var(--purple), var(--purple2));
+      color:#fff; font-family:var(--font-h); font-size:.68rem; font-weight:700; letter-spacing:.06em;
+      text-transform:uppercase; text-decoration:none; border-radius:8px;
+      box-shadow:0 4px 18px rgba(124,58,237,0.5); transition:all .3s;
+    }
+    .nav-wa:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(124,58,237,0.7); }
+
+    /* Mobile hamburger */
+    .hamburger { display:none; flex-direction:column; gap:4px; cursor:pointer; padding:4px; background:none; border:none; }
+    .hamburger span { display:block; width:20px; height:2px; background:var(--white2); border-radius:2px; transition:all .3s; }
+    .hamburger.open span:nth-child(1) { transform:rotate(45deg) translate(4px,4px); }
+    .hamburger.open span:nth-child(2) { opacity:0; }
+    .hamburger.open span:nth-child(3) { transform:rotate(-45deg) translate(4px,-4px); }
+
+    /* Mobile nav drawer */
+    .mobile-menu {
+      display:none; position:fixed; top:0; left:0; right:0; bottom:0; z-index:490;
+      background:rgba(7,4,15,0.97); backdrop-filter:blur(20px);
+      flex-direction:column; align-items:center; justify-content:center; gap:2rem;
+      opacity:0; transform:translateY(-10px); transition:all .3s;
+    }
+    .mobile-menu.open { display:flex; opacity:1; transform:none; }
+    .mobile-menu a { color:var(--white2); font-family:var(--font-h); font-size:1.5rem; font-weight:700; text-decoration:none; letter-spacing:.04em; }
+    .mobile-menu a:hover { color:var(--purple3); }
+    .mobile-lang { display:flex; gap:.5rem; }
+
+    /* ── HERO ── */
+    .hero-section-wrap { position:relative; overflow:hidden; }
+    .hero {
+      position:relative; z-index:2; padding:150px 2rem 5rem; max-width:1280px; margin:0 auto;
+      display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start;
+    }
+    .hero-left { position:relative; z-index:3; }
+    .eyebrow {
+      display:inline-flex; align-items:center; gap:.6rem;
+      background:rgba(124,58,237,0.18); border:1px solid rgba(124,58,237,0.38);
+      border-radius:100px; padding:.32rem .875rem;
+      font-family:var(--font-h); font-size:.64rem; font-weight:700; color:var(--purple3);
+      letter-spacing:.12em; text-transform:uppercase; margin-bottom:1.75rem;
+      animation:fadeUp .7s ease both;
+    }
+    .eyebrow .dot { width:6px; height:6px; border-radius:50%; background:var(--purple2); animation:blink 2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:none} }
+
+    h1 {
+      font-family:var(--font-h); font-size:clamp(2.6rem,4.8vw,4.2rem); font-weight:800;
+      line-height:1.02; letter-spacing:-.025em; margin-bottom:1.5rem;
+      animation:fadeUp .7s .1s ease both;
+    }
+    h1 .ghost { color:transparent; -webkit-text-stroke:1.5px rgba(248,245,255,.2); }
+    h1 .grad { background:linear-gradient(135deg, var(--purple2) 0%, var(--pink) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    h1 .red-g { background:linear-gradient(135deg, #f87171, #fb923c); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .hero-body { font-size:.975rem; line-height:1.9; color:var(--white2); max-width:480px; margin-bottom:2rem; animation:fadeUp .7s .2s ease both; }
+    .hero-body strong { color:var(--white); }
+
+    .cta-row { display:flex; gap:.75rem; flex-wrap:wrap; margin-bottom:2rem; animation:fadeUp .7s .3s ease both; }
+    .btn-main {
+      display:inline-flex; align-items:center; gap:.5rem; padding:.85rem 1.75rem;
+      background:linear-gradient(135deg, var(--purple) 0%, var(--purple2) 100%);
+      color:#fff; font-family:var(--font-h); font-size:.75rem; font-weight:700; letter-spacing:.06em;
+      text-transform:uppercase; text-decoration:none; border-radius:10px;
+      box-shadow:0 6px 28px rgba(124,58,237,0.55); transition:all .3s; position:relative; overflow:hidden;
+    }
+    .btn-main::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.09); opacity:0; transition:opacity .2s; }
+    .btn-main:hover { transform:translateY(-3px); box-shadow:0 12px 38px rgba(124,58,237,0.7); }
+    .btn-main:hover::after { opacity:1; }
+    .btn-ghost {
+      display:inline-flex; align-items:center; gap:.5rem; padding:.85rem 1.75rem;
+      background:var(--glass); color:var(--white); font-family:var(--font-h); font-size:.75rem; font-weight:600;
+      letter-spacing:.06em; text-transform:uppercase; text-decoration:none;
+      border:1px solid var(--border); border-radius:10px; transition:all .3s; backdrop-filter:blur(10px);
+    }
+    .btn-ghost:hover { border-color:var(--purple2); background:rgba(124,58,237,0.14); transform:translateY(-3px); }
+
+    .trust-row { display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; animation:fadeUp .7s .4s ease both; }
+    .trust-pill { display:inline-flex; align-items:center; gap:.4rem; font-size:.73rem; color:var(--white3); font-weight:400; }
+    .trust-pill .check { width:16px; height:16px; background:rgba(124,58,237,0.25); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.52rem; color:var(--purple3); flex-shrink:0; }
+
+    /* ── OFFER CARD ── */
+    .offer-card {
+      background:var(--glass); backdrop-filter:blur(22px); border:1px solid var(--border);
+      border-radius:20px; overflow:hidden; position:relative;
+      animation:fadeUp .7s .2s ease both; z-index:3;
+      box-shadow:0 24px 80px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .offer-card::before {
+      content:''; position:absolute; inset:0; border-radius:20px;
+      background:linear-gradient(135deg, rgba(124,58,237,0.08) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    .offer-top { padding:1.75rem 1.75rem 1.25rem; }
+    .offer-top h3 { font-family:var(--font-h); font-size:1.3rem; font-weight:700; margin-bottom:.5rem; }
+    .offer-top p { color:var(--white2); font-size:.84rem; line-height:1.75; }
+    .urgency-bar {
+      margin:0 1.5rem; padding:.5rem .875rem; border-radius:8px;
+      background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.22);
+      font-size:.66rem; color:#fca5a5; letter-spacing:.1em; text-transform:uppercase;
+      display:flex; align-items:center; gap:.5rem; font-family:var(--font-h); font-weight:600;
+    }
+    .urgency-dot { width:6px; height:6px; border-radius:50%; background:#f87171; animation:blink 1.4s infinite; flex-shrink:0; }
+    .plans { padding:1.25rem 1.5rem; display:flex; flex-direction:column; gap:.45rem; }
+    .plan-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:.8rem 1rem; border:1px solid var(--border); border-radius:10px;
+      cursor:pointer; transition:all .2s; background:rgba(255,255,255,0.02); position:relative;
+    }
+    .plan-row:hover, .plan-row.top { border-color:var(--purple2); background:rgba(124,58,237,0.1); }
+    .plan-row-name { font-family:var(--font-h); font-size:.85rem; font-weight:700; color:var(--white); }
+    .plan-row-desc { font-size:.68rem; color:var(--white3); margin-top:.1rem; }
+    .plan-row-price { font-family:var(--font-h); font-size:1.5rem; font-weight:800; background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1; }
+    .plan-row-price-orig { font-size:.62rem; color:var(--white3); text-decoration:line-through; display:block; text-align:right; }
+    .top-badge { display:inline-block; margin-top:.22rem; font-family:var(--font-h); font-size:.52rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:linear-gradient(135deg,var(--purple),var(--purple2)); color:#fff; padding:.1rem .45rem; border-radius:4px; }
+    .offer-ctas { padding:0 1.5rem 1.5rem; display:flex; flex-direction:column; gap:.4rem; }
+    .offer-main-cta {
+      display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.875rem;
+      background:linear-gradient(135deg, var(--purple) 0%, var(--purple2) 100%);
+      color:#fff; font-family:var(--font-h); font-size:.75rem; font-weight:700; letter-spacing:.06em;
+      text-transform:uppercase; text-decoration:none; border-radius:10px;
+      box-shadow:0 4px 20px rgba(124,58,237,0.5); transition:all .3s;
+    }
+    .offer-main-cta:hover { transform:translateY(-2px); box-shadow:0 8px 28px rgba(124,58,237,0.7); }
+    .offer-sec-cta {
+      display:flex; align-items:center; justify-content:center; gap:.4rem; padding:.7rem;
+      background:var(--glass2); color:var(--white2); font-size:.72rem; letter-spacing:.06em;
+      text-transform:uppercase; text-decoration:none; border:1px solid var(--border);
+      border-radius:10px; font-family:var(--font-h); font-weight:600; transition:all .3s;
+    }
+    .offer-sec-cta:hover { border-color:var(--purple2); color:var(--white); }
+    .offer-note { text-align:center; font-size:.66rem; color:var(--white3); padding-bottom:1.25rem; letter-spacing:.04em; }
+
+    .badge-off {
+      position:absolute; top:-10px; right:-10px; z-index:5;
+      width:50px; height:50px; border-radius:50%;
+      background:linear-gradient(135deg, #d946ef, #a855f7);
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      box-shadow:0 4px 18px rgba(217,70,239,0.6); animation:badgePop 2.4s ease-in-out infinite;
+      font-family:var(--font-h);
+    }
+    .badge-off .b-pct { font-size:.82rem; font-weight:800; color:#fff; line-height:1; }
+    .badge-off .b-off { font-size:.4rem; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:.12em; text-transform:uppercase; }
+    @keyframes badgePop { 0%,100%{transform:rotate(-8deg) scale(1)} 50%{transform:rotate(-5deg) scale(1.08)} }
+
+    /* ── MARQUEE ── */
+    .marquee-wrap {
+      position:relative; z-index:2; overflow:hidden; padding:1.1rem 0;
+      border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,0.018);
+    }
+    .marquee-track { display:flex; white-space:nowrap; animation:mq 28s linear infinite; }
+    .marquee-item { font-family:var(--font-h); font-size:.75rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:rgba(248,245,255,0.13); padding:0 2.5rem; display:inline-flex; align-items:center; gap:2rem; }
+    .marquee-item .dot { color:var(--purple2); opacity:.6; font-size:.55rem; }
+    @keyframes mq { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+    /* ── SECTION COMMON ── */
+    .section { padding:7rem 2rem; max-width:1280px; margin:0 auto; position:relative; z-index:2; }
+    .s-chip {
+      display:inline-flex; align-items:center; gap:.5rem;
+      background:rgba(124,58,237,0.14); border:1px solid rgba(124,58,237,0.28);
+      border-radius:100px; padding:.28rem .85rem;
+      font-family:var(--font-h); font-size:.6rem; font-weight:700; color:var(--purple3);
+      letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.25rem;
+    }
+    .s-title { font-family:var(--font-h); font-size:clamp(1.9rem,3.8vw,3.2rem); font-weight:800; line-height:1.06; letter-spacing:-.022em; margin-bottom:1rem; }
+    .s-title em { font-style:normal; background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .s-sub { color:var(--white2); font-size:.93rem; line-height:1.9; max-width:480px; }
+
+    /* ── PAIN ── */
+    .pain-wrap { position:relative; z-index:2; border-top:1px solid rgba(248,113,113,0.08); border-bottom:1px solid rgba(248,113,113,0.08); background:rgba(248,113,113,0.02); overflow:hidden; }
+    .pain-inner { max-width:1280px; margin:0 auto; padding:7rem 2rem; position:relative; z-index:2; }
+    .pain-chip { display:inline-flex; align-items:center; gap:.5rem; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.28); border-radius:100px; padding:.28rem .85rem; font-family:var(--font-h); font-size:.6rem; font-weight:700; color:#fca5a5; letter-spacing:.14em; text-transform:uppercase; margin-bottom:1.25rem; }
+    .pain-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; margin-top:3rem; }
+    .pain-card {
+      background:var(--glass); border:1px solid rgba(248,113,113,0.12);
+      border-radius:16px; padding:1.875rem; transition:all .35s; position:relative; overflow:hidden; backdrop-filter:blur(12px);
+    }
+    .pain-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,rgba(248,113,113,0.45),transparent); }
+    .pain-card:hover { border-color:rgba(248,113,113,0.32); transform:translateY(-5px); background:rgba(248,113,113,0.04); }
+    .pain-icon { width:42px; height:42px; background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.22); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:1.25rem; }
+    .pain-icon svg { width:19px; height:19px; color:#fca5a5; }
+    .pain-card h4 { font-family:var(--font-h); font-size:1.05rem; font-weight:700; color:#ffb5b5; margin-bottom:.6rem; }
+    .pain-card p { font-size:.85rem; color:var(--white3); line-height:1.82; }
+    .pain-cost { margin-top:1rem; display:inline-block; font-family:var(--font-h); font-size:.62rem; font-weight:700; color:#fca5a5; letter-spacing:.1em; text-transform:uppercase; background:rgba(248,113,113,0.08); border:1px solid rgba(248,113,113,0.18); border-radius:6px; padding:.28rem .6rem; }
+
+    /* ── STEPS ── */
+    .steps-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; margin-top:3rem; }
+    .step {
+      background:var(--glass); border:1px solid var(--border); border-radius:16px;
+      padding:1.875rem; position:relative; overflow:hidden; transition:all .35s; backdrop-filter:blur(12px);
+    }
+    .step::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--purple),var(--purple2)); opacity:0; transition:opacity .3s; }
+    .step:hover::before { opacity:1; }
+    .step:hover { border-color:var(--border2); transform:translateY(-5px); box-shadow:0 20px 60px rgba(124,58,237,0.15); }
+    .step-num { font-family:var(--font-h); font-size:2.8rem; font-weight:800; color:rgba(124,58,237,0.14); line-height:1; margin-bottom:1rem; }
+    .step h4 { font-family:var(--font-h); font-size:1.05rem; font-weight:700; margin-bottom:.6rem; }
+    .step p { font-size:.85rem; color:var(--white3); line-height:1.82; }
+    .step-tag { display:inline-flex; align-items:center; gap:.4rem; margin-top:1.1rem; font-family:var(--font-h); font-size:.6rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--purple3); background:rgba(124,58,237,0.1); border:1px solid rgba(124,58,237,0.22); border-radius:6px; padding:.26rem .6rem; }
+
+    /* ── BEFORE/AFTER ── */
+    .ba-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-top:2.5rem; }
+    .ba-panel { background:var(--glass); border:1px solid var(--border); border-radius:20px; overflow:hidden; backdrop-filter:blur(12px); transition:all .4s; }
+    .ba-panel:hover { transform:translateY(-5px); border-color:var(--border2); box-shadow:0 24px 80px rgba(124,58,237,0.15); }
+    .ba-label-wrap { padding:.9rem 1.2rem; display:flex; align-items:center; gap:.6rem; border-bottom:1px solid var(--border); }
+    .ba-label { font-family:var(--font-h); font-size:.6rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:.28rem .7rem; border-radius:6px; }
+    .ba-label.bad { background:rgba(248,113,113,0.14); color:#fca5a5; border:1px solid rgba(248,113,113,0.28); }
+    .ba-label.good { background:linear-gradient(135deg,var(--purple),var(--purple2)); color:#fff; }
+    .ba-frame img { width:100%; height:auto; display:block; }
+    .ba-stats { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--border); }
+    .stat-box { padding:1rem 1.1rem; border-right:1px solid var(--border); border-bottom:1px solid var(--border); }
+    .stat-box:nth-child(even) { border-right:none; }
+    .stat-box:nth-child(n+3) { border-bottom:none; }
+    .stat-num { font-family:var(--font-h); font-size:1.55rem; font-weight:800; display:block; }
+    .stat-num.bad-n { color:rgba(248,245,255,0.3); }
+    .stat-num.good-n { background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .stat-lbl { font-size:.62rem; color:var(--white3); letter-spacing:.06em; text-transform:uppercase; display:block; margin-top:.18rem; }
+    .ba-list { padding:1.1rem; }
+    .ba-list h4 { font-family:var(--font-h); font-size:.58rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; color:var(--white3); margin-bottom:.7rem; }
+    .ba-items { list-style:none; display:flex; flex-direction:column; gap:.5rem; }
+    .ba-items li { display:flex; align-items:flex-start; gap:.55rem; font-size:.83rem; color:var(--white2); line-height:1.5; }
+    .ba-icon { width:17px; height:17px; flex-shrink:0; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+    .ba-icon.bad-i { color:rgba(248,245,255,0.28); }
+    .ba-icon.good-i { color:var(--purple3); }
+
+    /* ── PRICING ── */
+    .plans-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; }
+    .p-plan {
+      background:var(--glass); border:1px solid var(--border); border-radius:20px;
+      padding:1.875rem; position:relative; transition:all .35s; overflow:visible; backdrop-filter:blur(12px);
+    }
+    .p-plan.feat { border-color:var(--border2); background:rgba(124,58,237,0.07); }
+    .p-plan.feat::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--purple),var(--purple2),var(--pink)); border-radius:20px 20px 0 0; }
+    .p-plan:hover { transform:translateY(-5px); border-color:var(--border2); box-shadow:0 24px 80px rgba(124,58,237,0.15); }
+    .p-badge { font-family:var(--font-h); font-size:.58rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; background:linear-gradient(135deg,var(--purple),var(--purple2)); color:#fff; padding:.18rem .6rem; border-radius:6px; display:inline-block; margin-bottom:1rem; }
+    .price-original { font-size:.66rem; color:var(--white3); text-decoration:line-through; display:block; margin-bottom:.18rem; }
+    .p-price { font-family:var(--font-h); font-size:2.8rem; font-weight:800; line-height:1; letter-spacing:-.03em; margin-bottom:.25rem; }
+    .p-price sup { font-size:1.2rem; vertical-align:top; margin-top:.35rem; display:inline-block; color:var(--white2); }
+    .p-plan.feat .p-price { background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .p-period { font-size:.65rem; color:var(--white3); letter-spacing:.08em; text-transform:uppercase; margin-bottom:.6rem; font-family:var(--font-h); font-weight:600; }
+    .p-name { font-family:var(--font-h); font-size:1.1rem; font-weight:700; margin-bottom:.4rem; }
+    .p-desc { color:var(--white2); font-size:.83rem; line-height:1.78; margin-bottom:1.35rem; }
+    .p-feats { list-style:none; display:flex; flex-direction:column; gap:.42rem; margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border); }
+    .p-feats li { display:flex; align-items:center; gap:.48rem; font-size:.82rem; color:var(--white2); }
+    .p-feats li::before { content:''; width:4px; height:4px; border-radius:50%; background:var(--purple2); flex-shrink:0; }
+    .p-cta {
+      width:100%; padding:.8rem; background:var(--glass2); border:1px solid var(--border);
+      color:var(--white); font-family:var(--font-h); font-size:.72rem; font-weight:700;
+      letter-spacing:.08em; text-transform:uppercase; cursor:pointer; border-radius:10px; transition:all .25s;
+    }
+    .p-cta:hover { border-color:var(--purple2); background:rgba(124,58,237,0.18); }
+    .p-plan.feat .p-cta { background:linear-gradient(135deg,var(--purple),var(--purple2)); border:none; box-shadow:0 4px 20px rgba(124,58,237,0.5); }
+    .p-plan.feat .p-cta:hover { box-shadow:0 8px 28px rgba(124,58,237,0.7); }
+    .p-sticker { position:absolute; top:-13px; right:14px; width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#d946ef,#a855f7); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 18px rgba(217,70,239,0.6); animation:badgePop 2.4s ease-in-out infinite; font-family:var(--font-h); z-index:5; }
+    .p-sticker .b-pct { font-size:.82rem; font-weight:800; color:#fff; line-height:1; }
+    .p-sticker .b-off { font-size:.38rem; font-weight:700; color:rgba(255,255,255,0.8); letter-spacing:.12em; text-transform:uppercase; }
+
+    /* ── FAQ ── */
+    .faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; margin-top:3rem; }
+    .faq-item { background:var(--glass); border:1px solid var(--border); border-radius:14px; padding:1.5rem; transition:all .25s; backdrop-filter:blur(12px); }
+    .faq-item:hover { border-color:var(--border2); background:rgba(124,58,237,0.05); }
+    .faq-q { font-family:var(--font-h); font-size:.975rem; font-weight:700; margin-bottom:.6rem; line-height:1.35; }
+    .faq-a { font-size:.855rem; color:var(--white2); line-height:1.88; }
+    .faq-a strong { color:var(--purple3); font-weight:600; }
+
+    /* ── REVIEWS ── */
+    .reviews-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; }
+    .review-card { background:var(--glass); border:1px solid var(--border); border-radius:20px; padding:1.875rem; position:relative; transition:all .35s; backdrop-filter:blur(12px); overflow:hidden; }
+    .review-card::before { content:'\201C'; font-family:var(--font-h); font-size:5rem; font-weight:800; line-height:1; color:rgba(124,58,237,0.09); position:absolute; top:.4rem; right:1.1rem; pointer-events:none; }
+    .review-card:hover { border-color:var(--border2); transform:translateY(-4px); box-shadow:0 20px 60px rgba(124,58,237,0.14); }
+    .r-stars { display:flex; gap:3px; margin-bottom:.9rem; }
+    .r-star { color:#f59e0b; font-size:.9rem; }
+    .r-text { font-size:.88rem; line-height:1.9; color:var(--white2); margin-bottom:1.4rem; font-style:italic; }
+    .r-author { display:flex; align-items:center; gap:.8rem; border-top:1px solid var(--border); padding-top:.9rem; }
+    .r-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--purple),var(--purple2)); display:flex; align-items:center; justify-content:center; font-family:var(--font-h); font-size:.68rem; font-weight:800; color:#fff; flex-shrink:0; }
+    .r-name { font-family:var(--font-h); font-size:.85rem; font-weight:700; color:var(--white); display:block; }
+    .r-role { font-size:.68rem; color:var(--white3); letter-spacing:.04em; display:block; margin-top:.08rem; }
+    .r-link { font-size:.66rem; color:var(--purple3); text-decoration:none; display:inline-flex; align-items:center; gap:.28rem; margin-top:.28rem; transition:color .2s; }
+    .r-link:hover { color:var(--pink); }
+    .r-verified { margin-left:auto; font-family:var(--font-h); font-size:.56rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--purple3); border:1px solid rgba(124,58,237,0.28); background:rgba(124,58,237,0.1); padding:.18rem .5rem; border-radius:6px; flex-shrink:0; }
+
+    .rating-display { display:flex; align-items:center; gap:1.5rem; margin:2.25rem 0 3rem; padding:1.5rem 2rem; background:var(--glass); border:1px solid var(--border); border-radius:16px; max-width:320px; }
+    .rating-num { font-family:var(--font-h); font-size:3.8rem; font-weight:800; background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; line-height:1; }
+    .rating-txt p { font-family:var(--font-h); font-size:.62rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--white3); margin-top:.28rem; }
+
+    /* ── FINAL CTA ── */
+    .final-cta { position:relative; z-index:2; border-top:1px solid var(--border); padding:9rem 2rem; text-align:center; overflow:hidden; }
+    .final-cta::before { content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:700px; height:700px; border-radius:50%; background:radial-gradient(circle, rgba(124,58,237,0.1) 0%, transparent 70%); pointer-events:none; }
+    .cta-inner { position:relative; z-index:1; max-width:760px; margin:0 auto; }
+    .cta-eyebrow { font-family:var(--font-h); font-size:.6rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--purple3); margin-bottom:1.5rem; display:flex; align-items:center; justify-content:center; gap:.75rem; }
+    .cta-eyebrow::before, .cta-eyebrow::after { content:''; flex:1; max-width:36px; height:1px; background:linear-gradient(90deg,transparent,var(--purple2)); }
+    .cta-eyebrow::after { background:linear-gradient(90deg,var(--purple2),transparent); }
+    .cta-title { font-family:var(--font-h); font-size:clamp(2.3rem,5.2vw,4.6rem); font-weight:800; line-height:.96; letter-spacing:-.022em; margin-bottom:1.5rem; }
+    .cta-title em { font-style:normal; background:linear-gradient(135deg,var(--purple2),var(--pink)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .cta-sub { color:var(--white2); font-size:.975rem; max-width:480px; margin:0 auto 2rem; line-height:1.92; }
+    .sale-strip {
+      display:inline-flex; align-items:center; gap:.75rem; margin-bottom:1.5rem;
+      background:linear-gradient(135deg, rgba(217,70,239,0.18), rgba(124,58,237,0.18));
+      border:1px solid rgba(217,70,239,0.3); border-radius:12px; padding:.8rem 1.6rem;
+      backdrop-filter:blur(10px);
+    }
+    .sale-strip .sale-text { font-family:var(--font-h); font-size:.95rem; font-weight:800; background:linear-gradient(135deg,var(--pink),var(--purple2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:.04em; }
+    .sale-strip .sale-sub { font-size:.68rem; color:var(--white3); letter-spacing:.1em; text-transform:uppercase; font-family:var(--font-h); font-weight:600; }
+    .cta-countdown { font-size:.7rem; color:var(--white3); margin-bottom:1.5rem; letter-spacing:.08em; font-family:var(--font-h); font-weight:600; }
+    .cta-urgency { display:inline-flex; align-items:center; gap:.55rem; font-family:var(--font-h); font-size:.64rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#fca5a5; border:1px solid rgba(248,113,113,0.28); padding:.42rem 1rem; border-radius:8px; margin-bottom:2rem; background:rgba(248,113,113,0.07); }
+    .cta-btns { display:flex; align-items:center; justify-content:center; gap:.8rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+    .cta-note { font-size:.73rem; color:var(--white3); }
+    .cta-note strong { color:var(--white2); }
+
+    /* ── FOOTER ── */
+    footer { border-top:1px solid var(--border); padding:4rem 2rem; background:rgba(0,0,0,0.25); position:relative; z-index:2; backdrop-filter:blur(12px); }
+    .footer-inner { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:3rem; max-width:1280px; margin:0 auto 2.5rem; }
+    .footer-brand p { color:var(--white3); font-size:.84rem; line-height:1.82; margin-top:.875rem; }
+    .footer-contacts { display:flex; flex-direction:column; gap:.45rem; margin-top:1.1rem; }
+    .footer-contacts a { color:var(--purple3); text-decoration:none; font-size:.78rem; transition:color .2s; }
+    .footer-contacts a:hover { color:var(--pink); }
+    .footer-col h5 { font-family:var(--font-h); font-size:.58rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--purple3); margin-bottom:.9rem; }
+    .footer-col ul { list-style:none; display:flex; flex-direction:column; gap:.42rem; }
+    .footer-col a { color:var(--white3); text-decoration:none; font-size:.84rem; transition:color .2s; }
+    .footer-col a:hover { color:var(--white); }
+    .footer-bottom { max-width:1280px; margin:0 auto; padding-top:1.75rem; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .footer-bottom p { font-size:.7rem; color:var(--white3); letter-spacing:.05em; }
+
+    /* ── FLOAT WA ── */
+    .float-wa { position:fixed; bottom:2rem; right:2rem; z-index:700; width:54px; height:54px; background:linear-gradient(135deg,var(--purple),var(--purple2)); border-radius:50%; display:flex; align-items:center; justify-content:center; text-decoration:none; box-shadow:0 4px 22px rgba(124,58,237,0.5); transition:all .25s; }
+    .float-wa:hover { transform:scale(1.1); box-shadow:0 8px 34px rgba(124,58,237,0.7); }
+
+    /* ── SCAN LINE EFFECT ── */
+    .scan-line { position:fixed; top:0; left:0; right:0; z-index:1; pointer-events:none; height:2px; background:linear-gradient(90deg, transparent, rgba(124,58,237,0.35), rgba(192,132,252,0.5), rgba(124,58,237,0.35), transparent); animation:scanMove 9s linear infinite; opacity:0.4; }
+    @keyframes scanMove { 0%{top:-2px;} 100%{top:100vh;} }
+
+    /* ── REVEAL ── */
+    .reveal { opacity:0; transform:translateY(22px); transition:opacity .7s cubic-bezier(0.16,1,0.3,1), transform .7s cubic-bezier(0.16,1,0.3,1); }
+    .reveal.visible { opacity:1; transform:none; }
+
+    /* ── CURSOR TRAIL (desktop) ── */
+    #cursor-trail { position:fixed; inset:0; z-index:2; pointer-events:none; }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE MOBILE
+    ══════════════════════════════════════ */
+    @media (max-width:1100px) {
+      .hero { grid-template-columns:1fr; gap:3rem; }
+      .ba-grid { grid-template-columns:1fr; }
+      .plans-grid { grid-template-columns:1fr; max-width:420px; margin:0 auto; }
+      .faq-grid { grid-template-columns:1fr; }
+      .reviews-grid { grid-template-columns:1fr; }
+      .pain-grid { grid-template-columns:1fr; }
+      .steps-grid { grid-template-columns:1fr; }
+      .footer-inner { grid-template-columns:1fr 1fr; gap:2rem; }
+    }
+
+    @media (max-width:768px) {
+      nav { padding:.45rem .875rem; }
+      .nav-links { display:none; }
+      .nav-right { gap:.4rem; }
+      /* hide desktop lang on very small, show in mobile menu */
+      .nav-lang { display:none; }
+      .hamburger { display:flex; }
+      .nav-wa span { display:none; }
+      .nav-wa { padding:.42rem .7rem; }
+
+      .hero { padding:110px 1.25rem 3rem; gap:2.25rem; }
+      h1 { font-size:clamp(2.2rem,8vw,3rem); }
+      .hero-body { font-size:.9rem; }
+      .cta-row { flex-direction:column; gap:.6rem; }
+      .btn-main, .btn-ghost { justify-content:center; width:100%; }
+
+      .section, .pain-inner { padding:4rem 1.25rem; }
+      .pain-grid, .steps-grid { grid-template-columns:1fr; }
+      .plans-grid { grid-template-columns:1fr; max-width:100%; }
+      .faq-grid { grid-template-columns:1fr; }
+      .reviews-grid { grid-template-columns:1fr; }
+      .ba-grid { grid-template-columns:1fr; }
+      .final-cta { padding:5rem 1.25rem; }
+      .cta-btns { flex-direction:column; align-items:stretch; }
+      .cta-btns .btn-main, .cta-btns .btn-ghost { justify-content:center; }
+      .footer-inner { grid-template-columns:1fr; gap:1.75rem; }
+      .footer-bottom { flex-direction:column; gap:.65rem; text-align:center; }
+      .offer-card { margin-top:0; }
+      .s-title { font-size:clamp(1.7rem,6vw,2.5rem); }
+      .trust-row { gap:.8rem; }
+      .final-cta::before { width:350px; height:350px; }
+      .rating-display { max-width:100%; }
+    }
+
+    @media (max-width:480px) {
+      .ticker-item { font-size:.52rem; padding:0 1.25rem; }
+      h1 { font-size:2rem; }
+      .plans { padding:1rem 1rem; }
+      .offer-top { padding:1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- GLOBAL THREE.JS BG CANVAS -->
+<canvas id="threejs-canvas"></canvas>
+
+<!-- CURSOR TRAIL CANVAS -->
+<canvas id="cursor-trail"></canvas>
+
+<!-- SCAN LINE -->
+<div class="scan-line"></div>
+
+<!-- FLOAT WA -->
+<a href="https://wa.me/21690318343" target="_blank" rel="noopener" class="float-wa" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.126 1.527 5.863L.057 23.883l6.154-1.615A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.877 9.877 0 01-5.03-1.377l-.36-.214-3.735.979 1.001-3.63-.235-.374A9.869 9.869 0 012.118 12C2.118 6.534 6.534 2.118 12 2.118c5.465 0 9.882 4.416 9.882 9.882 0 5.465-4.417 9.882-9.882 9.882z"/></svg>
+</a>
+
+<!-- TICKER -->
+<div class="ticker" role="marquee">
+  <div class="ticker-track">
+    <span class="ticker-item" data-i18n="ticker.1">3 spots left this month</span>
+    <span class="ticker-item" data-i18n="ticker.2">Delivered in 7 days</span>
+    <span class="ticker-item">🔥 20% OFF — Limited Time</span>
+    <span class="ticker-item" data-i18n="ticker.3">Free audit — zero obligation</span>
+    <span class="ticker-item" data-i18n="ticker.4">AI chatbot on Pro plan</span>
+    <span class="ticker-item">WhatsApp: +216 90 318 343</span>
+    <span class="ticker-item" data-i18n="ticker.1">3 spots left this month</span>
+    <span class="ticker-item" data-i18n="ticker.2">Delivered in 7 days</span>
+    <span class="ticker-item">🔥 20% OFF — Limited Time</span>
+    <span class="ticker-item" data-i18n="ticker.3">Free audit — zero obligation</span>
+    <span class="ticker-item" data-i18n="ticker.4">AI chatbot on Pro plan</span>
+    <span class="ticker-item">WhatsApp: +216 90 318 343</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo-text">MAHO<span>TECH</span></a>
+    <ul class="nav-links">
+      <li><a href="#results" data-i18n="nav.results">Results</a></li>
+      <li><a href="#pricing" data-i18n="nav.pricing">Pricing</a></li>
+      <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+      <li><a href="#reviews" data-i18n="nav.reviews">Reviews</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-lang">
+        <button class="nav-lang-btn active" data-lang="en">EN</button>
+        <button class="nav-lang-btn" data-lang="es">ES</button>
+        <button class="nav-lang-btn" data-lang="fr">FR</button>
+      </div>
+      <a href="https://wa.me/21690318343" target="_blank" rel="noopener" class="nav-wa">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.126 1.527 5.863L.057 23.883l6.154-1.615A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.877 9.877 0 01-5.03-1.377l-.36-.214-3.735.979 1.001-3.63-.235-.374A9.869 9.869 0 012.118 12C2.118 6.534 6.534 2.118 12 2.118c5.465 0 9.882 4.416 9.882 9.882 0 5.465-4.417 9.882-9.882 9.882z"/></svg>
+        <span data-i18n="nav.wa">WhatsApp Us</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#results" data-i18n="nav.results">Results</a>
+  <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+  <a href="#faq" data-i18n="nav.faq">FAQ</a>
+  <a href="#reviews" data-i18n="nav.reviews">Reviews</a>
+  <div class="mobile-lang">
+    <button class="nav-lang-btn active" data-lang="en">EN</button>
+    <button class="nav-lang-btn" data-lang="es">ES</button>
+    <button class="nav-lang-btn" data-lang="fr">FR</button>
+  </div>
+  <a href="https://wa.me/21690318343" target="_blank" rel="noopener" class="btn-main" style="margin-top:.5rem">
+    <span data-i18n="nav.wa">WhatsApp Us</span>
+  </a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<div class="hero-section-wrap">
+  <canvas id="hero-canvas"></canvas>
+  <section class="hero">
+    <div class="hero-left">
+      <div class="eyebrow"><span class="dot"></span><span data-i18n="hero.eyebrow">Web Design — Built To Convert</span></div>
+      <h1>
+        <span data-i18n="hero.h1.line1">While You're</span><br>
+        <span class="ghost" data-i18n="hero.h1.line2">Reading</span> <span data-i18n="hero.h1.line3">This,</span><br>
+        <span data-i18n="hero.h1.line4">You Just Lost</span><br>
+        <span class="grad" data-i18n="hero.h1.line5">Another</span> <span class="red-g" data-i18n="hero.h1.line6">Sale.</span>
+      </h1>
+      <p class="hero-body" data-i18n-html="hero.body">
+        Your outdated, slow website is <strong>silently turning away paying customers</strong> — every single hour it stays live. We rebuild it into something that works as hard as you do. <strong>In 7 days. No excuses.</strong>
+      </p>
+      <div class="cta-row">
+        <a href="https://wa.me/21690318343?text=Hi%20Mahotech%2C%20I%27d%20like%20a%20free%20website%20audit." target="_blank" rel="noopener" class="btn-main">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.126 1.527 5.863L.057 23.883l6.154-1.615A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.877 9.877 0 01-5.03-1.377l-.36-.214-3.735.979 1.001-3.63-.235-.374A9.869 9.869 0 012.118 12C2.118 6.534 6.534 2.118 12 2.118c5.465 0 9.882 4.416 9.882 9.882 0 5.465-4.417 9.882-9.882 9.882z"/></svg>
+          <span data-i18n="hero.cta.main">Get My Free Audit Now</span>
+        </a>
+        <a href="mailto:kossay.rh@gmail.com" class="btn-ghost">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l9 6 9-6M3 8v10a1 1 0 001 1h16a1 1 0 001-1V8M3 8a1 1 0 011-1h16a1 1 0 011 1"/></svg>
+          <span data-i18n="hero.cta.email">Email Us</span>
+        </a>
+      </div>
+      <div class="trust-row">
+        <div class="trust-pill"><span class="check">✓</span><span data-i18n="trust.noContracts">No contracts</span></div>
+        <div class="trust-pill"><span class="check">✓</span><span data-i18n="trust.delivery">7-day delivery</span></div>
+        <div class="trust-pill"><span class="check">✓</span><span style="color:#d946ef">🔥 20% OFF Now</span></div>
+        <div class="trust-pill"><span class="check">✓</span><span data-i18n="trust.audit">Free audit first</span></div>
+      </div>
+    </div>
+
+    <!-- OFFER CARD -->
+    <div class="offer-card">
+      <div class="offer-top">
+        <h3 data-i18n="offer.title">Choose Your Package</h3>
+        <p data-i18n="offer.desc">Message us and get a free audit within 2 hours. We'll show you exactly what's broken and what it's costing you — before you spend a cent.</p>
+      </div>
+      <div style="padding:.875rem 1.5rem 0">
+        <div class="urgency-bar">
+          <span class="urgency-dot"></span>
+          <span data-i18n="offer.urgency">Only 3 slots open this month — 2 already taken</span>
+        </div>
+      </div>
+      <div class="plans">
+        <div class="plan-row" style="position:relative;overflow:visible">
+          <div class="badge-off"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+          <div>
+            <div class="plan-row-name" data-i18n="plan.landing.name">Landing Page</div>
+            <div class="plan-row-desc" data-i18n="plan.landing.desc">Single page · 7-day delivery</div>
+          </div>
+          <div style="text-align:right">
+            <span class="plan-row-price-orig">$800</span>
+            <div class="plan-row-price">$650</div>
+          </div>
+        </div>
+        <div class="plan-row" style="position:relative;overflow:visible">
+          <div class="badge-off"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+          <div>
+            <div class="plan-row-name" data-i18n="plan.full.name">Full Website</div>
+            <div class="plan-row-desc" data-i18n="plan.full.desc">Up to 5 pages · 10-day delivery</div>
+          </div>
+          <div style="text-align:right">
+            <span class="plan-row-price-orig">$1000</span>
+            <div class="plan-row-price">$800</div>
+          </div>
+        </div>
+        <div class="plan-row top" style="position:relative;overflow:visible">
+          <div class="badge-off"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+          <div>
+            <div class="plan-row-name" data-i18n="plan.ai.name">Website + AI Agent</div>
+            <div class="plan-row-desc" data-i18n="plan.ai.desc">Full site + 24/7 AI chatbot</div>
+            <div class="top-badge" data-i18n="plan.ai.badge">Most popular</div>
+          </div>
+          <div style="text-align:right">
+            <span class="plan-row-price-orig">$1500</span>
+            <div class="plan-row-price">$1200</div>
+          </div>
+        </div>
+      </div>
+      <div class="offer-ctas">
+        <a href="https://wa.me/21690318343?text=Hi%20Mahotech%2C%20I%27d%20like%20a%20free%20website%20audit." target="_blank" rel="noopener" class="offer-main-cta">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.126 1.527 5.863L.057 23.883l6.154-1.615A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.877 9.877 0 01-5.03-1.377l-.36-.214-3.735.979 1.001-3.63-.235-.374A9.869 9.869 0 012.118 12C2.118 6.534 6.534 2.118 12 2.118c5.465 0 9.882 4.416 9.882 9.882 0 5.465-4.417 9.882-9.882 9.882z"/></svg>
+          <span data-i18n="offer.cta.main">Message Us on WhatsApp →</span>
+        </a>
+        <a href="mailto:kossay.rh@gmail.com?subject=Free%20Website%20Audit%20Request" class="offer-sec-cta">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l9 6 9-6M3 8v10a1 1 0 001 1h16a1 1 0 001-1V8M3 8a1 1 0 011-1h16a1 1 0 011 1"/></svg>
+          <span data-i18n="offer.cta.email">Or send an email</span>
+        </a>
+      </div>
+      <div class="offer-note" data-i18n="offer.note">Free audit · No commitment · Reply within 2 hours</div>
+    </div>
+  </section>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Modern Design <span class="dot">◆</span> Sub-1s Load Time <span class="dot">◆</span> AI-Powered <span class="dot">◆</span> SEO Dominant <span class="dot">◆</span> Mobile First <span class="dot">◆</span> Conversion Focused <span class="dot">◆</span> 7-Day Delivery <span class="dot">◆</span> Zero Fluff</span>
+    <span class="marquee-item">Modern Design <span class="dot">◆</span> Sub-1s Load Time <span class="dot">◆</span> AI-Powered <span class="dot">◆</span> SEO Dominant <span class="dot">◆</span> Mobile First <span class="dot">◆</span> Conversion Focused <span class="dot">◆</span> 7-Day Delivery <span class="dot">◆</span> Zero Fluff</span>
+  </div>
+</div>
+
+<!-- ═══ PAIN ═══ -->
+<div class="pain-wrap">
+  <div class="pain-inner">
+    <div class="reveal" style="text-align:center;margin-bottom:3rem">
+      <div class="pain-chip" style="margin-bottom:1.25rem;display:inline-flex" data-i18n="pain.label">The Truth Nobody Tells You</div>
+      <h2 class="s-title" style="text-align:center"><span data-i18n="pain.title.1">Your Website Isn't Just</span><br><span style="background:linear-gradient(135deg,#f87171,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text" data-i18n="pain.title.2">Ugly — It's Expensive.</span></h2>
+      <p class="s-sub" style="margin:.75rem auto 0;text-align:center" data-i18n="pain.subtitle">Every visitor who leaves because your site is slow, broken, or impossible to trust is money you'll never see.</p>
+    </div>
+    <div class="pain-grid reveal">
+      <div class="pain-card">
+        <div class="pain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h4 data-i18n="pain.1.title">It Loads Like 2009</h4>
+        <p data-i18n="pain.1.body">53% of visitors leave if a page takes more than 3 seconds. Your outdated site probably takes 5+. You're paying to advertise to people who never even see your offer.</p>
+        <div class="pain-cost" data-i18n="pain.1.cost">-7% conversions per extra second</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="13" x2="15" y2="13"/></svg></div>
+        <h4 data-i18n="pain.2.title">Broken on Every Phone</h4>
+        <p data-i18n="pain.2.body">Over 60% of your visitors are on mobile. If buttons don't work, text overflows, or they have to pinch and zoom — they close the tab.</p>
+        <div class="pain-cost" data-i18n="pain.2.cost">60%+ of traffic is mobile</div>
+      </div>
+      <div class="pain-card">
+        <div class="pain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+        <h4 data-i18n="pain.3.title">Google Has Forgotten You</h4>
+        <p data-i18n="pain.3.body">No SEO structure means no rankings. 91% of people never scroll to page 2. Right now your competitors are taking every customer who searches for what you sell.</p>
+        <div class="pain-cost" data-i18n="pain.3.cost">91% never go past page 1</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="section">
+  <div class="s-chip reveal" data-i18n="how.label">How It Works</div>
+  <h2 class="s-title reveal"><span data-i18n="how.title.1">Three Steps.</span><br><em data-i18n="how.title.2">No Waiting. No Drama.</em></h2>
+  <p class="s-sub reveal" style="margin-top:.5rem" data-i18n="how.subtitle">We've done this enough times to make the process airtight. You'll never wonder what's happening.</p>
+  <div class="steps-grid reveal" style="margin-top:3rem">
+    <div class="step">
+      <div class="step-num">01</div>
+      <h4 data-i18n="step.1.title">Free Audit — On Us</h4>
+      <p data-i18n="step.1.body">Message us. We tear apart your current site and tell you exactly what's broken, what it's costing you in lost customers, and what needs to happen. No pitch. No pressure.</p>
+      <div class="step-tag" data-i18n="step.1.tag">Same-day response</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <h4 data-i18n="step.2.title">We Build It, Fast</h4>
+      <p data-i18n="step.2.body">You approve the direction. We execute — modern design, sub-second load times, mobile-first, SEO baked in from line one. You get daily updates. Zero guessing games.</p>
+      <div class="step-tag" data-i18n="step.2.tag">7–14 day delivery</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <h4 data-i18n="step.3.title">You Own It All. Go Live.</h4>
+      <p data-i18n="step.3.body">Your site launches. You get every file, every credential. No ongoing fees, no dependency on us. We stay reachable for support. The results are yours to keep.</p>
+      <div class="step-tag" data-i18n="step.3.tag">Full handover + launch</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ BEFORE/AFTER ═══ -->
+<section id="results" class="section" style="padding-top:0">
+  <div class="s-chip reveal" data-i18n="results.label">Real Client Work</div>
+  <h2 class="s-title reveal"><span data-i18n="results.title.1">This Is What a</span><br><em data-i18n="results.title.2">Site Overhaul</em> <span style="color:var(--white3)" data-i18n="results.title.3">Actually Looks Like</span></h2>
+  <p class="s-sub reveal" style="margin-top:.5rem" data-i18n="results.subtitle">China Garden Aalst — a Belgian restaurant with 40 years of history, trapped behind a website that was turning away hungry customers every single day.</p>
+  <div class="ba-grid reveal">
+    <div class="ba-panel">
+      <div class="ba-label-wrap">
+        <div class="ba-label bad" data-i18n="ba.before">Before</div>
+        <span style="font-size:.76rem;color:var(--white3)" data-i18n="ba.before.listTitle">What was costing them</span>
+      </div>
+      <div class="ba-frame"><img src="before.png" alt="Before — Old China Garden Website" loading="lazy"></div>
+      <div class="ba-stats">
+        <div class="stat-box"><span class="stat-num bad-n">5.8s</span><span class="stat-lbl" data-i18n="stat.load">Load Time</span></div>
+        <div class="stat-box"><span class="stat-num bad-n">0.8%</span><span class="stat-lbl" data-i18n="stat.conv">Conversion</span></div>
+        <div class="stat-box"><span class="stat-num bad-n">Page 6</span><span class="stat-lbl" data-i18n="stat.rank">Google Rank</span></div>
+        <div class="stat-box"><span class="stat-num bad-n">74%</span><span class="stat-lbl" data-i18n="stat.bounce">Bounce Rate</span></div>
+      </div>
+      <div class="ba-list">
+        <ul class="ba-items">
+          <li><span class="ba-icon bad-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg></span><span data-i18n="ba.before.1">Desktop-only layout — broke on every mobile screen</span></li>
+          <li><span class="ba-icon bad-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg></span><span data-i18n="ba.before.2">No clear call-to-action — visitors didn't know what to do next</span></li>
+          <li><span class="ba-icon bad-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg></span><span data-i18n="ba.before.3">Nested menus 8 levels deep — impossible to navigate</span></li>
+          <li><span class="ba-icon bad-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><line x1="3" y1="3" x2="13" y2="13"/><line x1="13" y1="3" x2="3" y2="13"/></svg></span><span data-i18n="ba.before.4">Zero SEO structure — invisible to every search engine</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ba-panel" style="border-color:var(--border2)">
+      <div class="ba-label-wrap">
+        <div class="ba-label good" data-i18n="ba.after">After</div>
+        <span style="font-size:.76rem;color:var(--white3)" data-i18n="ba.after.listTitle">What we built</span>
+      </div>
+      <div class="ba-frame"><img src="after.png" alt="After — New China Garden Website" loading="lazy"></div>
+      <div class="ba-stats">
+        <div class="stat-box"><span class="stat-num good-n">0.9s</span><span class="stat-lbl" data-i18n="stat.load">Load Time</span></div>
+        <div class="stat-box"><span class="stat-num good-n">4.2%</span><span class="stat-lbl" data-i18n="stat.conv">Conversion</span></div>
+        <div class="stat-box"><span class="stat-num good-n">Page 1</span><span class="stat-lbl" data-i18n="stat.rank">Google Rank</span></div>
+        <div class="stat-box"><span class="stat-num good-n">21%</span><span class="stat-lbl" data-i18n="stat.bounce">Bounce Rate</span></div>
+      </div>
+      <div class="ba-list">
+        <ul class="ba-items">
+          <li><span class="ba-icon good-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="2 8 6 12 14 4"/></svg></span><span data-i18n="ba.after.1">Mobile-first, pixel-perfect on every device and screen size</span></li>
+          <li><span class="ba-icon good-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="2 8 6 12 14 4"/></svg></span><span data-i18n="ba.after.2">Single-scroll hero with table booking CTA above the fold</span></li>
+          <li><span class="ba-icon good-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="2 8 6 12 14 4"/></svg></span><span data-i18n="ba.after.3">Clean navigation — find anything in one click</span></li>
+          <li><span class="ba-icon good-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="2 8 6 12 14 4"/></svg></span><span data-i18n="ba.after.4">Full SEO setup — structured, indexed, and ranking</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:1.5rem">
+    <a href="https://monsjoh.github.io/ChinaGarden/" target="_blank" rel="noopener" class="btn-ghost" style="display:inline-flex">
+      <span data-i18n="results.viewSite">View the live site →</span>
+    </a>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing" class="section" style="border-top:1px solid var(--border);padding-top:7rem">
+  <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;flex-wrap:wrap;margin-bottom:3rem">
+    <div>
+      <div class="s-chip reveal" data-i18n="pricing.label">Pricing</div>
+      <h2 class="s-title reveal"><span data-i18n="pricing.title.1">One Payment.</span><br><span data-i18n="pricing.title.2">You </span><em data-i18n="pricing.title.3">Own Everything.</em></h2>
+    </div>
+    <p class="s-sub reveal" style="max-width:300px" data-i18n="pricing.subtitle">No monthly fees. No retainers. No dependency on us after launch. One price, all in.</p>
+  </div>
+  <div class="plans-grid reveal" style="overflow:visible">
+    <div class="p-plan">
+      <div class="p-sticker"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+      <span class="price-original">$800</span>
+      <div class="p-price"><sup>$</sup>650</div>
+      <div class="p-period" data-i18n="pricing.period">One-time — no contract</div>
+      <div class="p-name" data-i18n="plan.landing.name">Landing Page</div>
+      <p class="p-desc" data-i18n="pricing.landing.desc">A single, high-converting page that does one job perfectly — turn visitors into leads or buyers.</p>
+      <ul class="p-feats">
+        <li data-i18n="pricing.feat.design">Custom modern design</li>
+        <li data-i18n="pricing.feat.mobile">Mobile-first, flawless on all screens</li>
+        <li data-i18n="pricing.feat.seo">SEO optimized from day one</li>
+        <li data-i18n="pricing.feat.form">Lead capture form integrated</li>
+        <li data-i18n="pricing.feat.analytics">Google Analytics setup</li>
+        <li data-i18n="pricing.landing.delivery">Delivered in 7 days</li>
+      </ul>
+      <button class="p-cta" onclick="window.open('https://wa.me/21690318343?text=I%27m%20interested%20in%20the%20Landing%20Page','_blank')" data-i18n="pricing.landing.cta">Get Started — $650 →</button>
+    </div>
+    <div class="p-plan">
+      <div class="p-sticker" style="animation-delay:.3s"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+      <span class="price-original">$1000</span>
+      <div class="p-price"><sup>$</sup>800</div>
+      <div class="p-period" data-i18n="pricing.period">One-time — no contract</div>
+      <div class="p-name" data-i18n="plan.full.name">Full Website</div>
+      <p class="p-desc" data-i18n="pricing.full.desc">Complete multi-page site with the structure, design, and technical foundation to compete seriously.</p>
+      <ul class="p-feats">
+        <li data-i18n="pricing.full.feat1">Up to 5 custom pages</li>
+        <li data-i18n="pricing.full.feat2">Blog or portfolio section</li>
+        <li data-i18n="pricing.full.feat3">Full contact + lead capture</li>
+        <li data-i18n="pricing.feat.seo">Complete SEO setup</li>
+        <li data-i18n="pricing.full.feat5">Speed-optimized build</li>
+        <li data-i18n="pricing.full.delivery">Delivered in 10 days</li>
+      </ul>
+      <button class="p-cta" onclick="window.open('https://wa.me/21690318343?text=I%27m%20interested%20in%20the%20Full%20Website','_blank')" data-i18n="pricing.full.cta">Get Started — $800 →</button>
+    </div>
+    <div class="p-plan feat">
+      <div class="p-sticker" style="animation-delay:.6s"><span class="b-pct">20%</span><span class="b-off">OFF</span></div>
+      <div class="p-badge" data-i18n="pricing.ai.badge">Best Value</div>
+      <span class="price-original">$1500</span>
+      <div class="p-price"><sup>$</sup>1200</div>
+      <div class="p-period" data-i18n="pricing.period">One-time — no contract</div>
+      <div class="p-name" data-i18n="plan.ai.name">Website + AI Agent</div>
+      <p class="p-desc" data-i18n="pricing.ai.desc">Everything in the Full Website — plus an AI assistant that works 24/7, answers customer questions, captures leads.</p>
+      <ul class="p-feats">
+        <li data-i18n="pricing.ai.feat1">Everything in the $800 plan</li>
+        <li data-i18n="pricing.ai.feat2">AI chatbot trained on your business</li>
+        <li data-i18n="pricing.ai.feat3">24/7 automated support</li>
+        <li data-i18n="pricing.ai.feat4">Lead capture + qualification</li>
+        <li data-i18n="pricing.ai.feat5">Performance dashboard</li>
+        <li data-i18n="pricing.ai.delivery">Delivered in 14 days</li>
+      </ul>
+      <button class="p-cta" onclick="window.open('https://wa.me/21690318343?text=I%27m%20interested%20in%20the%20Website%20%2B%20AI%20Agent','_blank')" data-i18n="pricing.ai.cta">Get Started — $1200 →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FAQ ═══ -->
+<section id="faq" class="section" style="border-top:1px solid var(--border);padding-top:7rem">
+  <div class="s-chip reveal" data-i18n="faq.label">FAQ</div>
+  <h2 class="s-title reveal"><span data-i18n="faq.title.1">Real Questions.</span><br><em data-i18n="faq.title.2">Straight Answers.</em></h2>
+  <div class="faq-grid reveal">
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.1.q">What do I actually need to provide?</div>
+      <div class="faq-a" data-i18n-html="faq.1.a">Your business name, what you do, and your audience. If you have a logo and brand colors, bring them. <strong>We handle everything else</strong> — copy direction, structure, design, and launch.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.2.q">What if I don't like the design?</div>
+      <div class="faq-a" data-i18n-html="faq.2.a">Every package includes <strong>2 full rounds of revisions</strong>. We agree on the direction together before building.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.3.q">Is the 7-day deadline real?</div>
+      <div class="faq-a" data-i18n-html="faq.3.a">Yes. Landing Pages in 7 days, Full Websites in 10, AI plan in 14. <strong>We have never missed a deadline</strong> when the client delivers materials on time.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.4.q">Do you handle hosting and domain?</div>
+      <div class="faq-a" data-i18n-html="faq.4.a">We build and deploy. We recommend fast, affordable hosts. <strong>You own 100% of it</strong> — files, code, credentials.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.5.q">What does the AI chatbot actually do?</div>
+      <div class="faq-a" data-i18n-html="faq.5.a">It's trained on your business. It answers customer questions, <strong>captures and qualifies leads</strong>, and escalates to you when needed.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" data-i18n="faq.6.q">Do you work with international clients?</div>
+      <div class="faq-a" data-i18n-html="faq.6.a">100% remote. We've delivered for clients across Europe, the Middle East, and beyond. Everything runs via <strong>WhatsApp and email</strong>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ REVIEWS ═══ -->
+<section id="reviews" class="section" style="border-top:1px solid var(--border);padding-top:7rem">
+  <div style="text-align:center">
+    <div class="s-chip reveal" style="display:inline-flex" data-i18n="reviews.label">Client Results</div>
+    <h2 class="s-title reveal"><span data-i18n="reviews.title.1">They Said Yes.</span><br><span data-i18n="reviews.title.2">Then </span><em data-i18n="reviews.title.3">Their Numbers Changed.</em></h2>
+  </div>
+  <div style="display:flex;justify-content:center" class="reveal">
+    <div class="rating-display">
+      <div class="rating-num">5.0</div>
+      <div class="rating-txt">
+        <div style="display:flex;gap:3px"><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span></div>
+        <p data-i18n="reviews.verified">Verified Client Reviews</p>
+      </div>
+    </div>
+  </div>
+  <div class="reviews-grid reveal">
+    <div class="review-card">
+      <div class="r-stars"><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span></div>
+      <p class="r-text" data-i18n="review.1.text">"For years our website was an embarrassment — a relic from 2012 that we never got around to fixing. Within 10 days, Mahotech delivered something that actually makes us proud. Mobile reservations went from almost nothing to a steady daily flow."</p>
+      <div class="r-author">
+        <div class="r-avatar">CG</div>
+        <div>
+          <span class="r-name">China Garden Restaurant</span>
+          <span class="r-role" data-i18n="review.1.role">Restaurant — Hofstade, Belgium</span>
+          <a href="https://monsjoh.github.io/ChinaGarden/" target="_blank" rel="noopener" class="r-link">↗ <span data-i18n="review.viewSite">View the new site</span></a>
+        </div>
+        <span class="r-verified" data-i18n="review.verified">Verified</span>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="r-stars"><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span><span class="r-star">★</span></div>
+      <p class="r-text" data-i18n="review.2.text">"We came in skeptical — we'd been burned by agencies before. Mahotech turned around a fully custom, fast, and professional website that actually generated leads from week one. The process was transparent, the communication was sharp, and the final product speaks for itself."</p>
+      <div class="r-author">
+        <div class="r-avatar">AI</div>
+        <div>
+          <span class="r-name">AARC International</span>
+          <span class="r-role" data-i18n="review.2.role">International Services Company</span>
+          <a href="#" class="r-link" style="opacity:.4;pointer-events:none"><span data-i18n="review.nda">Site under NDA</span></a>
+        </div>
+        <span class="r-verified" data-i18n="review.verified">Verified</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section id="cta" class="final-cta">
+  <div class="cta-inner reveal">
+    <div class="cta-eyebrow" data-i18n="cta.eyebrow">This slot won't last long</div>
+    <h2 class="cta-title">
+      <span data-i18n="cta.title.1">Stop Watching</span><br>
+      <span data-i18n="cta.title.2">Customers Choose</span><br>
+      <em data-i18n="cta.title.3">Someone Else.</em>
+    </h2>
+    <p class="cta-sub" data-i18n="cta.subtitle">Your competitors already have the edge. Every day your old site stays live is another day you hand them business you deserve.</p>
+    <div style="display:flex;justify-content:center;margin-bottom:.5rem">
+      <div class="sale-strip">
+        <span style="font-size:1.1rem">🔥</span>
+        <div>
+          <div class="sale-text">20% OFF — All Packages</div>
+          <div class="sale-sub">Limited Time Only</div>
+        </div>
+      </div>
+    </div>
+    <div class="cta-countdown">From $650 · $800 · $1200 — was $800 · $1000 · $1500</div>
+    <div style="display:flex;justify-content:center;margin-bottom:2rem">
+      <div class="cta-urgency">
+        <span class="urgency-dot"></span>
+        <span data-i18n="cta.urgency">1 project slot remaining this month</span>
+      </div>
+    </div>
+    <div class="cta-btns">
+      <a href="https://wa.me/21690318343?text=Hi%2C%20I%27d%20like%20a%20free%20website%20audit%20from%20Mahotech." target="_blank" rel="noopener" class="btn-main" style="padding:1rem 2rem">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.126 1.527 5.863L.057 23.883l6.154-1.615A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.882a9.877 9.877 0 01-5.03-1.377l-.36-.214-3.735.979 1.001-3.63-.235-.374A9.869 9.869 0 012.118 12C2.118 6.534 6.534 2.118 12 2.118c5.465 0 9.882 4.416 9.882 9.882 0 5.465-4.417 9.882-9.882 9.882z"/></svg>
+        <span data-i18n="cta.btn.main">Get Free Audit on WhatsApp →</span>
+      </a>
+      <a href="mailto:kossay.rh@gmail.com?subject=Free%20Website%20Audit" class="btn-ghost" style="padding:1rem 2rem">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l9 6 9-6M3 8v10a1 1 0 001 1h16a1 1 0 001-1V8M3 8a1 1 0 011-1h16a1 1 0 011 1"/></svg>
+        <span data-i18n="cta.btn.email">Send an Email</span>
+      </a>
+    </div>
+    <p class="cta-note" data-i18n-html="cta.note"><strong>No obligation. No pitch.</strong> If we're not the right fit, you'll still walk away knowing exactly what's wrong with your site — and how to fix it.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="logo-text">MAHO<span>TECH</span></a>
+      <p data-i18n="footer.tagline">We turn outdated websites into high-converting digital assets for businesses that are serious about growth. Built fast. Built right. Delivered to deadline.</p>
+      <div class="footer-contacts">
+        <a href="https://wa.me/21690318343" target="_blank">WhatsApp: +216 90 318 343</a>
+        <a href="mailto:kossay.rh@gmail.com">kossay.rh@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="footer.services">Services</h5>
+      <ul>
+        <li><a href="#pricing">$650 Landing Page</a></li>
+        <li><a href="#pricing">$800 Full Website</a></li>
+        <li><a href="#pricing">$1200 Website + AI</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="footer.company">Company</h5>
+      <ul>
+        <li><a href="#results" data-i18n="footer.caseStudies">Case Studies</a></li>
+        <li><a href="#reviews" data-i18n="nav.reviews">Reviews</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">FAQ</a></li>
+        <li><a href="mailto:kossay.rh@gmail.com" data-i18n="footer.contact">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5 data-i18n="footer.contact">Contact</h5>
+      <ul>
+        <li><a href="https://wa.me/21690318343" target="_blank">WhatsApp</a></li>
+        <li><a href="mailto:kossay.rh@gmail.com">Email</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p data-i18n="footer.copy">© 2026 MAHOTECH — Built for businesses that refuse to be invisible.</p>
+    <p style="font-size:.7rem;color:var(--white3)">kossay.rh@gmail.com · +216 90 318 343</p>
+  </div>
+</footer>
+
+<!-- THREE.JS CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════════════
+   THREE.JS — MASSIVELY UPGRADED VISUAL SYSTEM
+═══════════════════════════════════════════════════ */
+(function() {
+  const isMobile = window.innerWidth < 768;
+  const rand = (a, b) => Math.random() * (b - a) + a;
+
+  /* ─── GLOBAL BG RENDERER ─── */
+  const bgCanvas = document.getElementById('threejs-canvas');
+  const bgRenderer = new THREE.WebGLRenderer({ canvas: bgCanvas, antialias: !isMobile, alpha: true });
+  bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+  bgRenderer.setSize(window.innerWidth, window.innerHeight);
+  bgRenderer.setClearColor(0x000000, 0);
+
+  const bgScene = new THREE.Scene();
+  const bgCam = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 3000);
+  bgCam.position.z = 600;
+
+  /* ─── LAYERED NEBULA (gradient planes) ─── */
+  const nebulaGroup = new THREE.Group();
+  bgScene.add(nebulaGroup);
+
+  // Custom shader-like gradient using colored quads
+  const nebulaData = [
+    { color: 0x3b0764, x: -200, y: 100, z: -800, rx: 0.3, ry: -0.4, scale: 600 },
+    { color: 0x581c87, x: 300, y: -150, z: -900, rx: -0.2, ry: 0.5, scale: 500 },
+    { color: 0x4c1d95, x: -100, y: -200, z: -700, rx: 0.5, ry: 0.1, scale: 450 },
+  ];
+  nebulaData.forEach(d => {
+    const geo = new THREE.PlaneGeometry(d.scale, d.scale);
+    const mat = new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.08, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(d.x, d.y, d.z);
+    mesh.rotation.set(d.rx, d.ry, 0);
+    nebulaGroup.add(mesh);
+  });
+
+  /* ─── WARP STARS ─── */
+  const STARS = isMobile ? 1200 : 2800;
+  const starGeo = new THREE.BufferGeometry();
+  const sPos = new Float32Array(STARS * 3);
+  const sSpeeds = new Float32Array(STARS);
+  const sColors = new Float32Array(STARS * 3);
+  const palettes = [[0.78,0.44,0.95], [0.91,0.47,0.97], [0.13,0.83,0.93], [1,1,1]];
+  for (let i = 0; i < STARS; i++) {
+    sPos[i*3]   = rand(-900, 900);
+    sPos[i*3+1] = rand(-700, 700);
+    sPos[i*3+2] = rand(-900, 300);
+    sSpeeds[i]  = rand(0.5, 3.5);
+    const p = palettes[Math.floor(rand(0,4))];
+    sColors[i*3] = p[0]; sColors[i*3+1] = p[1]; sColors[i*3+2] = p[2];
+  }
+  starGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(sColors, 3));
+  const starMat = new THREE.PointsMaterial({ size: isMobile ? 1.2 : 1.8, transparent: true, opacity: 0.7, vertexColors: true, sizeAttenuation: true });
+  bgScene.add(new THREE.Points(starGeo, starMat));
+
+  /* ─── GEOMETRIC RINGS (improved, more varied) ─── */
+  const ringGroup = new THREE.Group();
+  bgScene.add(ringGroup);
+  const ringDefs = [
+    { r:120, tube:0.8, col:0x7c3aed, x:-250, y:100, z:-500, opacity:0.2 },
+    { r:80,  tube:0.5, col:0xe879f9, x:300,  y:-180, z:-600, opacity:0.18 },
+    { r:180, tube:0.7, col:0x22d3ee, x:60,   y:250, z:-750, opacity:0.14 },
+    { r:55,  tube:0.4, col:0x9f67ff, x:-350, y:-220, z:-350, opacity:0.22 },
+    { r:140, tube:0.6, col:0xc084fc, x:400,  y:130, z:-850, opacity:0.13 },
+    { r:95,  tube:0.45, col:0x0ea5e9, x:-180, y:-80, z:-450, opacity:0.16 },
+  ];
+  const ringMeshes = ringDefs.map(d => {
+    const geo = new THREE.TorusGeometry(d.r, d.tube, 8, 100);
+    const mat = new THREE.MeshBasicMaterial({ color: d.col, transparent: true, opacity: d.opacity, wireframe: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(d.x, d.y, d.z);
+    mesh.rotation.set(rand(0,Math.PI), rand(0,Math.PI), rand(0,Math.PI));
+    ringGroup.add(mesh);
+    return { mesh, mat, baseOpacity: d.opacity };
+  });
+
+  /* ─── WIREFRAME POLYHEDRA ─── */
+  const orbGroup = new THREE.Group();
+  bgScene.add(orbGroup);
+  const orbDefs = [
+    { geo: new THREE.IcosahedronGeometry(70, 1),  col:0x7c3aed, x: 380, y:-230, z:-250, opacity:0.14 },
+    { geo: new THREE.OctahedronGeometry(50, 0),   col:0xe879f9, x:-320, y: 180, z:-180, opacity:0.18 },
+    { geo: new THREE.IcosahedronGeometry(100, 1), col:0x22d3ee, x: 120, y:-380, z:-450, opacity:0.1 },
+    { geo: new THREE.TetrahedronGeometry(45, 0),  col:0xc084fc, x:-420, y:-80,  z:-300, opacity:0.2 },
+  ];
+  const orbMeshes = orbDefs.map(d => {
+    const mat = new THREE.MeshBasicMaterial({ color: d.col, wireframe: true, transparent: true, opacity: d.opacity });
+    const mesh = new THREE.Mesh(d.geo, mat);
+    mesh.position.set(d.x, d.y, d.z);
+    orbGroup.add(mesh);
+    return { mesh, mat, baseOpacity: d.opacity };
+  });
+
+  /* ─── GRID PLANE (improved — perspective) ─── */
+  const gridHelper = new THREE.GridHelper(2400, 50, 0x7c3aed, 0x2e1065);
+  gridHelper.position.y = -380;
+  gridHelper.position.z = -100;
+  gridHelper.material.transparent = true;
+  gridHelper.material.opacity = 0.18;
+  bgScene.add(gridHelper);
+
+  /* ─── FLOATING PARTICLES (ambient) ─── */
+  const ambientCount = isMobile ? 80 : 200;
+  const ambGeo = new THREE.BufferGeometry();
+  const ambPos = new Float32Array(ambientCount * 3);
+  for (let i = 0; i < ambientCount; i++) {
+    ambPos[i*3]   = rand(-600, 600);
+    ambPos[i*3+1] = rand(-500, 500);
+    ambPos[i*3+2] = rand(-200, 100);
+  }
+  ambGeo.setAttribute('position', new THREE.BufferAttribute(ambPos, 3));
+  const ambMat = new THREE.PointsMaterial({ color: 0xc084fc, size: 3.5, transparent: true, opacity: 0.35, sizeAttenuation: true });
+  const ambPoints = new THREE.Points(ambGeo, ambMat);
+  bgScene.add(ambPoints);
+
+  /* ─── HERO CANVAS: Neural Net ─── */
+  const heroCanvas = document.getElementById('hero-canvas');
+  const heroRenderer = new THREE.WebGLRenderer({ canvas: heroCanvas, antialias: true, alpha: true });
+  heroRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  function sizeHero() {
+    const w = heroCanvas.parentElement; heroRenderer.setSize(w.offsetWidth, w.offsetHeight);
+    heroCam.aspect = w.offsetWidth / w.offsetHeight; heroCam.updateProjectionMatrix();
+  }
+  const heroScene = new THREE.Scene();
+  const heroCam = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+  heroCam.position.z = 320;
+  sizeHero();
+
+  /* — nodes — */
+  const NODE_COUNT = isMobile ? 45 : 100;
+  const nodePos = [], nodeVel = [];
+  const nodeGeo = new THREE.BufferGeometry();
+  const nArr = new Float32Array(NODE_COUNT * 3);
+  for (let i = 0; i < NODE_COUNT; i++) {
+    const p = new THREE.Vector3(rand(-260,260), rand(-190,190), rand(-80,80));
+    nodePos.push(p); nodeVel.push(new THREE.Vector3(rand(-.14,.14), rand(-.14,.14), rand(-.06,.06)));
+    nArr[i*3]=p.x; nArr[i*3+1]=p.y; nArr[i*3+2]=p.z;
+  }
+  nodeGeo.setAttribute('position', new THREE.BufferAttribute(nArr, 3));
+  const nodeMat = new THREE.PointsMaterial({ color: 0xa855f7, size: isMobile ? 2 : 3.2, transparent: true, opacity: 0.85, sizeAttenuation: true });
+  heroScene.add(new THREE.Points(nodeGeo, nodeMat));
+
+  /* — connections — */
+  const MAX_DIST = 110;
+  const connGeo = new THREE.BufferGeometry();
+  const cArr = new Float32Array(NODE_COUNT * NODE_COUNT * 6);
+  connGeo.setAttribute('position', new THREE.BufferAttribute(cArr, 3));
+  const connMat = new THREE.LineBasicMaterial({ color: 0x6d28d9, transparent: true, opacity: 0.28 });
+  heroScene.add(new THREE.LineSegments(connGeo, connMat));
+
+  /* — pulse rings — */
+  const pulseRings = Array.from({length:3}, (_, i) => {
+    const geo = new THREE.RingGeometry(10, 11.5, 36);
+    const mat = new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
+    m.userData.phase = i * (Math.PI * 2 / 3);
+    heroScene.add(m);
+    return m;
+  });
+
+  /* ─── CURSOR TRAIL ─── */
+  const trailCanvas = document.getElementById('cursor-trail');
+  const trailCtx = trailCanvas.getContext('2d');
+  const trail = [];
+  let cx = 0, cy = 0;
+  if (!isMobile) {
+    document.addEventListener('mousemove', e => {
+      cx = e.clientX; cy = e.clientY;
+      trail.push({ x: cx, y: cy });
+      if (trail.length > 32) trail.shift();
+    });
+  }
+  function resizeTrail() { trailCanvas.width = window.innerWidth; trailCanvas.height = window.innerHeight; }
+  resizeTrail();
+
+  /* ─── MOUSE STATE ─── */
+  let mouseX = 0, mouseY = 0;
+  const mouse3D = new THREE.Vector3();
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * -2;
+    mouse3D.set(mouseX * 280, mouseY * 190, 0);
+  });
+
+  /* ─── SCROLL STATE ─── */
+  let scrollY = 0;
+  window.addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+  /* ─── ANIMATION ─── */
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    /* BG: warp stars */
+    for (let i = 0; i < STARS; i++) {
+      sPos[i*3+2] += sSpeeds[i] * 2.2;
+      if (sPos[i*3+2] > 400) {
+        sPos[i*3]   = rand(-900, 900);
+        sPos[i*3+1] = rand(-700, 700);
+        sPos[i*3+2] = -900;
+      }
+    }
+    starGeo.attributes.position.needsUpdate = true;
+
+    /* BG: ambient particles drift */
+    const ap = ambGeo.attributes.position.array;
+    for (let i = 0; i < ambientCount; i++) {
+      ap[i*3+1] += Math.sin(t * 0.3 + i * 0.7) * 0.08;
+      ap[i*3]   += Math.cos(t * 0.2 + i * 0.5) * 0.05;
+    }
+    ambGeo.attributes.position.needsUpdate = true;
+
+    /* BG: ring breathing + rotation */
+    ringMeshes.forEach(({ mesh, mat, baseOpacity }, i) => {
+      mesh.rotation.x += 0.0025 * (i % 2 ? 1 : -1);
+      mesh.rotation.y += 0.0018 * (i % 3 ? 1 : -1.2);
+      mesh.rotation.z += 0.001;
+      mat.opacity = baseOpacity + Math.sin(t * 0.6 + i * 1.2) * 0.06;
+    });
+
+    /* BG: orb rotation */
+    orbMeshes.forEach(({ mesh, mat, baseOpacity }, i) => {
+      mesh.rotation.x += 0.005 + i * 0.001;
+      mesh.rotation.y += 0.007 * (i % 2 ? 1 : -1);
+      mat.opacity = baseOpacity + Math.sin(t * 0.5 + i * 2) * 0.05;
+    });
+
+    /* BG: group rotations + parallax */
+    ringGroup.rotation.y = t * 0.012;
+    orbGroup.rotation.y  = -t * 0.009;
+    nebulaGroup.rotation.y = t * 0.004;
+    bgCam.position.y = -scrollY * 0.038;
+    if (!isMobile) bgCam.position.x += (mouseX * 6 - bgCam.position.x) * 0.04;
+
+    /* BG: grid pulse */
+    gridHelper.material.opacity = 0.12 + Math.sin(t * 0.5) * 0.06;
+    gridHelper.position.z = -100 + Math.sin(t * 0.3) * 20;
+
+    bgRenderer.render(bgScene, bgCam);
+
+    /* HERO: node physics */
+    for (let i = 0; i < NODE_COUNT; i++) {
+      const p = nodePos[i], v = nodeVel[i];
+      if (!isMobile) {
+        const dx = p.x - mouse3D.x, dy = p.y - mouse3D.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 90 && d > 0) { const f = (90-d)/90 * 0.7; v.x += (dx/d)*f; v.y += (dy/d)*f; }
+      }
+      v.x *= 0.95; v.y *= 0.95; v.z *= 0.95;
+      p.x += v.x + Math.sin(t*0.35 + i*0.28) * 0.06;
+      p.y += v.y + Math.cos(t*0.28 + i*0.42) * 0.06;
+      p.z += v.z;
+      if (Math.abs(p.x) > 280) v.x *= -1;
+      if (Math.abs(p.y) > 200) v.y *= -1;
+      if (Math.abs(p.z) > 90)  v.z *= -1;
+      nArr[i*3]=p.x; nArr[i*3+1]=p.y; nArr[i*3+2]=p.z;
+    }
+    nodeGeo.attributes.position.needsUpdate = true;
+
+    /* HERO: connections */
+    let ci = 0;
+    for (let i = 0; i < NODE_COUNT; i++) {
+      for (let j = i+1; j < NODE_COUNT; j++) {
+        if (nodePos[i].distanceTo(nodePos[j]) < MAX_DIST) {
+          cArr[ci++]=nodePos[i].x; cArr[ci++]=nodePos[i].y; cArr[ci++]=nodePos[i].z;
+          cArr[ci++]=nodePos[j].x; cArr[ci++]=nodePos[j].y; cArr[ci++]=nodePos[j].z;
+        }
+      }
+    }
+    for (let k = ci; k < cArr.length; k++) cArr[k] = 0;
+    connGeo.attributes.position.needsUpdate = true;
+    connGeo.setDrawRange(0, ci/3);
+
+    /* HERO: pulse rings */
+    pulseRings.forEach((ring, i) => {
+      const scale = 1 + Math.sin(t*2.2 + ring.userData.phase) * 0.45;
+      ring.scale.set(scale, scale, 1);
+      ring.position.copy(mouse3D);
+      ring.material.opacity = 0.1 + Math.sin(t*2.2 + ring.userData.phase) * 0.08;
+    });
+
+    /* HERO: camera drift */
+    if (!isMobile) {
+      heroCam.position.x += (mouseX * 12 - heroCam.position.x) * 0.04;
+      heroCam.position.y += (mouseY * 8  - heroCam.position.y) * 0.04;
+      heroCam.lookAt(0,0,0);
+    }
+    heroRenderer.render(heroScene, heroCam);
+
+    /* CURSOR TRAIL */
+    if (!isMobile) {
+      trailCtx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
+      for (let i = 1; i < trail.length; i++) {
+        const alpha = (i / trail.length) * 0.42;
+        trailCtx.beginPath();
+        trailCtx.moveTo(trail[i-1].x, trail[i-1].y);
+        trailCtx.lineTo(trail[i].x, trail[i].y);
+        trailCtx.strokeStyle = `rgba(192,132,252,${alpha})`;
+        trailCtx.lineWidth = (i / trail.length) * 2.8;
+        trailCtx.lineCap = 'round';
+        trailCtx.stroke();
+      }
+      const grad = trailCtx.createRadialGradient(cx, cy, 0, cx, cy, 20);
+      grad.addColorStop(0, 'rgba(159,103,255,0.16)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      trailCtx.beginPath(); trailCtx.arc(cx, cy, 20, 0, Math.PI*2);
+      trailCtx.fillStyle = grad; trailCtx.fill();
+    }
+  }
+  animate();
+
+  /* ─── RESIZE ─── */
+  window.addEventListener('resize', () => {
+    bgCam.aspect = window.innerWidth / window.innerHeight;
+    bgCam.updateProjectionMatrix();
+    bgRenderer.setSize(window.innerWidth, window.innerHeight);
+    sizeHero();
+    resizeTrail();
+  });
+
+  /* ─── SECTION BURST EFFECT ─── */
+  function burst(x, y) {
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:3;pointer-events:none;';
+    document.body.appendChild(c);
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    const ctx = c.getContext('2d');
+    const colors = ['#7c3aed','#e879f9','#22d3ee','#c084fc','#a855f7'];
+    const particles = Array.from({length:22}, () => ({
+      x, y, vx: rand(-5,5), vy: rand(-6,-1),
+      life: 1, size: rand(2,6), color: colors[Math.floor(rand(0,5))]
+    }));
+    function draw() {
+      ctx.clearRect(0,0,c.width,c.height);
+      let alive = 0;
+      particles.forEach(p => {
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.life-=0.022;
+        if (p.life > 0) {
+          alive++;
+          ctx.save(); ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - p.size); ctx.lineTo(p.x+p.size, p.y);
+          ctx.lineTo(p.x, p.y+p.size); ctx.lineTo(p.x-p.size, p.y);
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+      });
+      if (alive > 0) requestAnimationFrame(draw);
+      else document.body.removeChild(c);
+    }
+    draw();
+  }
+
+  const burstObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !isMobile) {
+        const r = e.target.getBoundingClientRect();
+        burst(r.left + r.width/2, r.top + r.height * 0.3);
+        burstObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.25 });
+  document.querySelectorAll('.pain-card, .step, .p-plan, .review-card').forEach(el => burstObs.observe(el));
+
+})();
+
+/* ═══════════════════════════════════════════════════
+   TRANSLATIONS — EN / ES / FR (complete)
+═══════════════════════════════════════════════════ */
+const T = {
+  en: {
+    'ticker.1':'3 spots left this month','ticker.2':'Delivered in 7 days','ticker.3':'Free audit — zero obligation','ticker.4':'AI chatbot on Pro plan',
+    'nav.results':'Results','nav.pricing':'Pricing','nav.faq':'FAQ','nav.reviews':'Reviews','nav.wa':'WhatsApp Us',
+    'hero.eyebrow':'Web Design — Built To Convert',
+    'hero.h1.line1':"While You're",'hero.h1.line2':'Reading','hero.h1.line3':'This,',
+    'hero.h1.line4':'You Just Lost','hero.h1.line5':'Another','hero.h1.line6':'Sale.',
+    'hero.body':'Your outdated, slow website is <strong>silently turning away paying customers</strong> — every single hour it stays live. We rebuild it into something that works as hard as you do. <strong>In 7 days. No excuses.</strong>',
+    'hero.cta.main':'Get My Free Audit Now','hero.cta.email':'Email Us',
+    'trust.noContracts':'No contracts','trust.delivery':'7-day delivery','trust.audit':'Free audit first',
+    'offer.title':'Choose Your Package',
+    'offer.desc':"Message us and get a free audit within 2 hours. We'll show you exactly what's broken — before you spend a cent.",
+    'offer.urgency':'Only 3 slots open this month — 2 already taken',
+    'offer.cta.main':'Message Us on WhatsApp →','offer.cta.email':'Or send an email',
+    'offer.note':'Free audit · No commitment · Reply within 2 hours',
+    'plan.landing.name':'Landing Page','plan.landing.desc':'Single page · 7-day delivery',
+    'plan.full.name':'Full Website','plan.full.desc':'Up to 5 pages · 10-day delivery',
+    'plan.ai.name':'Website + AI Agent','plan.ai.desc':'Full site + 24/7 AI chatbot','plan.ai.badge':'Most popular',
+    'pain.label':'The Truth Nobody Tells You','pain.title.1':"Your Website Isn't Just",'pain.title.2':"Ugly — It's Expensive.",
+    'pain.subtitle':"Every visitor who leaves because your site is slow, broken, or impossible to trust is money you'll never see.",
+    'pain.1.title':'It Loads Like 2009','pain.1.body':"53% of visitors leave if a page takes more than 3 seconds. Your outdated site probably takes 5+. You're paying to advertise to people who never even see your offer.",'pain.1.cost':'-7% conversions per extra second',
+    'pain.2.title':'Broken on Every Phone','pain.2.body':"Over 60% of your visitors are on mobile. If buttons don't work, text overflows, or they have to pinch and zoom — they close the tab.",'pain.2.cost':'60%+ of traffic is mobile',
+    'pain.3.title':'Google Has Forgotten You','pain.3.body':"91% of people never scroll to page 2. Right now your competitors are taking every customer who searches for what you sell.",'pain.3.cost':'91% never go past page 1',
+    'how.label':'How It Works','how.title.1':'Three Steps.','how.title.2':'No Waiting. No Drama.',
+    'how.subtitle':"We've done this enough times to make the process airtight. You'll never wonder what's happening.",
+    'step.1.title':'Free Audit — On Us','step.1.body':"Message us. We tear apart your current site and tell you exactly what's broken. No pitch. No pressure.",'step.1.tag':'Same-day response',
+    'step.2.title':'We Build It, Fast','step.2.body':'You approve the direction. We execute — modern design, sub-second load times, mobile-first, SEO baked in from day one.','step.2.tag':'7–14 day delivery',
+    'step.3.title':'You Own It All. Go Live.','step.3.body':'Your site launches. You get every file, every credential. No ongoing fees. The results are yours to keep.','step.3.tag':'Full handover + launch',
+    'results.label':'Real Client Work','results.title.1':'This Is What a','results.title.2':'Site Overhaul','results.title.3':'Actually Looks Like',
+    'results.subtitle':'China Garden Aalst — a Belgian restaurant with 40 years of history, trapped behind a website turning away hungry customers.','results.viewSite':'View the live site →',
+    'ba.before':'Before','ba.after':'After','ba.before.listTitle':'What was costing them','ba.after.listTitle':'What we built',
+    'ba.before.1':'Desktop-only layout — broke on every mobile screen','ba.before.2':"No clear call-to-action — visitors didn't know what to do",'ba.before.3':'Nested menus 8 levels deep — impossible to navigate','ba.before.4':'Zero SEO structure — invisible to every search engine',
+    'ba.after.1':'Mobile-first, pixel-perfect on every device','ba.after.2':'Single-scroll hero with table booking CTA above the fold','ba.after.3':'Clean navigation — find anything in one click','ba.after.4':'Full SEO setup — structured, indexed, and ranking',
+    'stat.load':'Load Time','stat.conv':'Conversion','stat.rank':'Google Rank','stat.bounce':'Bounce Rate',
+    'pricing.label':'Pricing','pricing.title.1':'One Payment.','pricing.title.2':'You ','pricing.title.3':'Own Everything.',
+    'pricing.subtitle':'No monthly fees. No retainers. No dependency on us after launch. One price, all in.',
+    'pricing.period':'One-time — no contract',
+    'pricing.landing.desc':'A single, high-converting page that does one job perfectly — turn visitors into leads or buyers.',
+    'pricing.feat.design':'Custom modern design','pricing.feat.mobile':'Mobile-first, flawless on all screens','pricing.feat.seo':'SEO optimized from day one','pricing.feat.form':'Lead capture form integrated','pricing.feat.analytics':'Google Analytics setup',
+    'pricing.landing.delivery':'Delivered in 7 days','pricing.landing.cta':'Get Started — $650 →',
+    'pricing.full.desc':'Complete multi-page site with the structure, design, and technical foundation to compete seriously.',
+    'pricing.full.feat1':'Up to 5 custom pages','pricing.full.feat2':'Blog or portfolio section','pricing.full.feat3':'Full contact + lead capture','pricing.full.feat5':'Speed-optimized build','pricing.full.delivery':'Delivered in 10 days','pricing.full.cta':'Get Started — $800 →',
+    'pricing.ai.badge':'Best Value','pricing.ai.desc':'Everything in Full Website — plus an AI assistant that works 24/7, answers questions, captures leads.',
+    'pricing.ai.feat1':'Everything in the $800 plan','pricing.ai.feat2':'AI chatbot trained on your business','pricing.ai.feat3':'24/7 automated support','pricing.ai.feat4':'Lead capture + qualification','pricing.ai.feat5':'Performance dashboard','pricing.ai.delivery':'Delivered in 14 days','pricing.ai.cta':'Get Started — $1200 →',
+    'faq.label':'FAQ','faq.title.1':'Real Questions.','faq.title.2':'Straight Answers.',
+    'faq.1.q':'What do I actually need to provide?','faq.1.a':'Your business name, what you do, and your audience. If you have a logo and brand colors, bring them. <strong>We handle everything else</strong> — copy, structure, design, and launch.',
+    'faq.2.q':"What if I don't like the design?",'faq.2.a':'Every package includes <strong>2 full rounds of revisions</strong>. We agree on the direction together before building.',
+    'faq.3.q':'Is the 7-day deadline real?','faq.3.a':'Yes. Landing Pages in 7 days, Full Websites in 10, AI plan in 14. <strong>We have never missed a deadline</strong> when the client delivers materials on time.',
+    'faq.4.q':'Do you handle hosting and domain?','faq.4.a':'We build and deploy. We recommend fast, affordable hosts. <strong>You own 100% of it</strong> — files, code, credentials.',
+    'faq.5.q':'What does the AI chatbot actually do?','faq.5.a':"It's trained on your business. It answers customer questions, <strong>captures and qualifies leads</strong>, and escalates to you when needed.",
+    'faq.6.q':'Do you work with international clients?','faq.6.a':'100% remote. We\'ve delivered for clients across Europe, the Middle East, and beyond. Everything runs via <strong>WhatsApp and email</strong>.',
+    'reviews.label':'Client Results','reviews.title.1':'They Said Yes.','reviews.title.2':'Then ','reviews.title.3':'Their Numbers Changed.',
+    'reviews.verified':'Verified Client Reviews',
+    'review.1.text':'"For years our website was an embarrassment — a relic from 2012 that we never got around to fixing. Within 10 days, Mahotech delivered something that actually makes us proud. Mobile reservations went from almost nothing to a steady daily flow."',
+    'review.1.role':'Restaurant — Hofstade, Belgium',
+    'review.2.text':'"We came in skeptical — we\'d been burned by agencies before. Mahotech turned around a fully custom, fast, and professional website that actually generated leads from week one."',
+    'review.2.role':'International Services Company',
+    'review.viewSite':'View the new site','review.nda':'Site under NDA','review.verified':'Verified',
+    'cta.eyebrow':"This slot won't last long",
+    'cta.title.1':'Stop Watching','cta.title.2':'Customers Choose','cta.title.3':'Someone Else.',
+    'cta.subtitle':'Every day your old site stays live is another day you hand competitors business you deserve. The fix takes one message.',
+    'cta.urgency':'1 project slot remaining this month',
+    'cta.btn.main':'Get Free Audit on WhatsApp →','cta.btn.email':'Send an Email',
+    'cta.note':"<strong>No obligation. No pitch.</strong> If we're not the right fit, you'll still walk away knowing exactly what's wrong with your site — and how to fix it.",
+    'footer.tagline':'We turn outdated websites into high-converting digital assets for businesses serious about growth. Built fast. Built right.',
+    'footer.services':'Services','footer.company':'Company','footer.contact':'Contact','footer.caseStudies':'Case Studies',
+    'footer.copy':'© 2026 MAHOTECH — Built for businesses that refuse to be invisible.',
+  },
+
+  es: {
+    'ticker.1':'Solo 3 plazas este mes','ticker.2':'Entregado en 7 días','ticker.3':'Auditoría gratis — sin compromiso','ticker.4':'Chatbot IA en plan Pro',
+    'nav.results':'Resultados','nav.pricing':'Precios','nav.faq':'FAQ','nav.reviews':'Reseñas','nav.wa':'WhatsApp',
+    'hero.eyebrow':'Diseño Web — Creado Para Convertir',
+    'hero.h1.line1':'Mientras Lees','hero.h1.line2':'Esto,','hero.h1.line3':'',
+    'hero.h1.line4':'Acabas de Perder','hero.h1.line5':'Otra','hero.h1.line6':'Venta.',
+    'hero.body':'Tu web obsoleta y lenta está <strong>rechazando clientes en silencio</strong> — cada hora que sigue activa. La reconstruimos en algo que trabaja tan duro como tú. <strong>En 7 días. Sin excusas.</strong>',
+    'hero.cta.main':'Obtén Mi Auditoría Gratis','hero.cta.email':'Escríbenos',
+    'trust.noContracts':'Sin contratos','trust.delivery':'Entrega en 7 días','trust.audit':'Auditoría gratis primero',
+    'offer.title':'Elige Tu Paquete',
+    'offer.desc':'Escríbenos y recibe una auditoría gratis en 2 horas. Te mostraremos exactamente qué está roto — sin gastar un céntimo.',
+    'offer.urgency':'Solo 3 plazas este mes — 2 ya tomadas',
+    'offer.cta.main':'Escríbenos por WhatsApp →','offer.cta.email':'O envía un email',
+    'offer.note':'Auditoría gratis · Sin compromiso · Respuesta en 2 horas',
+    'plan.landing.name':'Landing Page','plan.landing.desc':'Una página · Entrega en 7 días',
+    'plan.full.name':'Web Completa','plan.full.desc':'Hasta 5 páginas · Entrega en 10 días',
+    'plan.ai.name':'Web + Agente IA','plan.ai.desc':'Web completa + chatbot IA 24/7','plan.ai.badge':'Más popular',
+    'pain.label':'La Verdad Que Nadie Te Dice','pain.title.1':'Tu Web No Solo Es','pain.title.2':'Fea — Es Cara.',
+    'pain.subtitle':'Cada visitante que se va porque tu web es lenta, rota o poco fiable es dinero que nunca verás.',
+    'pain.1.title':'Carga Como en 2009','pain.1.body':'El 53% de los visitantes se van si la página tarda más de 3 segundos. Tu web probablemente tarda 5+.','pain.1.cost':'-7% conversiones por cada segundo extra',
+    'pain.2.title':'Rota en Cada Móvil','pain.2.body':'Más del 60% de tus visitantes están en móvil. Si los botones no funcionan o el texto se desborda — cierran la pestaña.','pain.2.cost':'60%+ del tráfico es móvil',
+    'pain.3.title':'Google Te Ha Olvidado','pain.3.body':'El 91% de las personas nunca pasa a la página 2. Tus competidores están captando cada cliente que busca lo que tú vendes.','pain.3.cost':'91% nunca pasa de la página 1',
+    'how.label':'Cómo Funciona','how.title.1':'Tres Pasos.','how.title.2':'Sin Esperas. Sin Drama.',
+    'how.subtitle':'Lo hemos hecho suficientes veces para que el proceso sea impecable. Nunca te preguntarás qué está pasando.',
+    'step.1.title':'Auditoría Gratis','step.1.body':'Escríbenos. Analizamos tu web actual y te decimos exactamente qué está roto. Sin presión.','step.1.tag':'Respuesta el mismo día',
+    'step.2.title':'Construimos Rápido','step.2.body':'Apruebas la dirección. Ejecutamos — diseño moderno, carga ultra rápida, mobile-first, SEO desde el primer día.','step.2.tag':'Entrega en 7–14 días',
+    'step.3.title':'Tuyo al 100%. ¡Lanzamos!','step.3.body':'Tu web sale al aire. Recibes cada archivo, cada credencial. Sin tarifas recurrentes. Los resultados son tuyos.','step.3.tag':'Entrega total + lanzamiento',
+    'results.label':'Trabajo Real','results.title.1':'Así Es Como','results.title.2':'Una Renovación','results.title.3':'Realmente Se Ve',
+    'results.subtitle':'China Garden Aalst — un restaurante belga con 40 años de historia, atrapado detrás de una web que ahuyentaba clientes.','results.viewSite':'Ver el sitio en vivo →',
+    'ba.before':'Antes','ba.after':'Después','ba.before.listTitle':'Lo que les costaba','ba.after.listTitle':'Lo que construimos',
+    'ba.before.1':'Solo para escritorio — roto en cada móvil','ba.before.2':'Sin llamada a la acción clara','ba.before.3':'Menús con 8 niveles — imposible navegar','ba.before.4':'Cero estructura SEO — invisible para Google',
+    'ba.after.1':'Mobile-first, perfecto en cada dispositivo','ba.after.2':'Hero con CTA de reserva visible al instante','ba.after.3':'Navegación limpia — encuentra todo en un clic','ba.after.4':'SEO completo — estructurado e indexado',
+    'stat.load':'Tiempo de Carga','stat.conv':'Conversión','stat.rank':'Posición Google','stat.bounce':'Rebote',
+    'pricing.label':'Precios','pricing.title.1':'Un Pago.','pricing.title.2':'Tú ','pricing.title.3':'Lo Posees Todo.',
+    'pricing.subtitle':'Sin mensualidades. Sin dependencias. Un precio, todo incluido.',
+    'pricing.period':'Pago único — sin contrato',
+    'pricing.landing.desc':'Una sola página de alta conversión que hace un trabajo perfectamente — convertir visitantes en clientes.',
+    'pricing.feat.design':'Diseño moderno personalizado','pricing.feat.mobile':'Mobile-first, perfecto en todas las pantallas','pricing.feat.seo':'SEO optimizado desde el día uno','pricing.feat.form':'Formulario de captación integrado','pricing.feat.analytics':'Google Analytics configurado',
+    'pricing.landing.delivery':'Entregado en 7 días','pricing.landing.cta':'Comenzar — $650 →',
+    'pricing.full.desc':'Web multipágina completa con la estructura, diseño y base técnica para competir en serio.',
+    'pricing.full.feat1':'Hasta 5 páginas personalizadas','pricing.full.feat2':'Sección blog o portafolio','pricing.full.feat3':'Contacto completo + captación','pricing.full.feat5':'Build optimizado para velocidad','pricing.full.delivery':'Entregado en 10 días','pricing.full.cta':'Comenzar — $800 →',
+    'pricing.ai.badge':'Mejor Valor','pricing.ai.desc':'Todo lo del plan completo, más un asistente IA que trabaja 24/7, responde preguntas y capta leads.',
+    'pricing.ai.feat1':'Todo lo del plan $800','pricing.ai.feat2':'Chatbot IA entrenado en tu negocio','pricing.ai.feat3':'Soporte automatizado 24/7','pricing.ai.feat4':'Captación + calificación de leads','pricing.ai.feat5':'Panel de rendimiento','pricing.ai.delivery':'Entregado en 14 días','pricing.ai.cta':'Comenzar — $1200 →',
+    'faq.label':'FAQ','faq.title.1':'Preguntas Reales.','faq.title.2':'Respuestas Directas.',
+    'faq.1.q':'¿Qué necesito proporcionar?','faq.1.a':'El nombre de tu negocio, qué haces y tu audiencia. Si tienes logo y colores, tráelos. <strong>Nosotros nos encargamos del resto</strong>.',
+    'faq.2.q':'¿Y si no me gusta el diseño?','faq.2.a':'Cada paquete incluye <strong>2 rondas completas de revisiones</strong>. Acordamos la dirección juntos antes de construir.',
+    'faq.3.q':'¿El plazo de 7 días es real?','faq.3.a':'Sí. Landing en 7 días, web completa en 10, plan IA en 14. <strong>Nunca hemos incumplido un plazo</strong> cuando el cliente entrega los materiales a tiempo.',
+    'faq.4.q':'¿Gestionáis hosting y dominio?','faq.4.a':'Construimos y desplegamos. <strong>Posees el 100%</strong> — archivos, código, credenciales.',
+    'faq.5.q':'¿Qué hace el chatbot IA?','faq.5.a':'Está entrenado en tu negocio. Responde preguntas, <strong>capta y califica leads</strong>, y te escala cuando es necesario.',
+    'faq.6.q':'¿Trabajáis con clientes internacionales?','faq.6.a':'100% remoto. Hemos entregado para clientes en Europa, Oriente Medio y más. Todo por <strong>WhatsApp y email</strong>.',
+    'reviews.label':'Resultados Reales','reviews.title.1':'Dijeron Sí.','reviews.title.2':'Y Luego ','reviews.title.3':'Sus Cifras Cambiaron.',
+    'reviews.verified':'Reseñas Verificadas de Clientes',
+    'review.1.text':'"Durante años nuestra web fue una vergüenza. En 10 días, Mahotech entregó algo que nos hace sentir orgullosos. Las reservas móviles pasaron de casi nada a un flujo diario constante."',
+    'review.1.role':'Restaurante — Hofstade, Bélgica',
+    'review.2.text':'"Llegamos escépticos. Mahotech entregó una web completamente personalizada, rápida y profesional que generó leads desde la primera semana."',
+    'review.2.role':'Empresa de Servicios Internacionales',
+    'review.viewSite':'Ver el nuevo sitio','review.nda':'Sitio bajo NDA','review.verified':'Verificado',
+    'cta.eyebrow':'Esta plaza no durará mucho',
+    'cta.title.1':'Deja de Ver Cómo','cta.title.2':'Los Clientes Eligen','cta.title.3':'A Otro.',
+    'cta.subtitle':'Cada día que tu antigua web sigue activa es otro día que regalas negocio que mereces. El arreglo requiere un mensaje.',
+    'cta.urgency':'1 plaza de proyecto restante este mes',
+    'cta.btn.main':'Auditoría Gratis por WhatsApp →','cta.btn.email':'Enviar un Email',
+    'cta.note':'<strong>Sin compromiso. Sin presión.</strong> Si no somos la opción adecuada, te irás sabiendo exactamente qué falla en tu web.',
+    'footer.tagline':'Transformamos webs obsoletas en activos digitales de alta conversión para negocios serios.',
+    'footer.services':'Servicios','footer.company':'Empresa','footer.contact':'Contacto','footer.caseStudies':'Casos de Éxito',
+    'footer.copy':'© 2026 MAHOTECH — Construido para negocios que se niegan a ser invisibles.',
+  },
+
+  fr: {
+    'ticker.1':'3 places restantes ce mois','ticker.2':'Livré en 7 jours','ticker.3':'Audit gratuit — sans engagement','ticker.4':'Chatbot IA sur le plan Pro',
+    'nav.results':'Résultats','nav.pricing':'Tarifs','nav.faq':'FAQ','nav.reviews':'Avis','nav.wa':'WhatsApp',
+    'hero.eyebrow':'Web Design — Conçu pour Convertir',
+    'hero.h1.line1':'Pendant Que Vous','hero.h1.line2':'Lisez','hero.h1.line3':'Ceci,',
+    'hero.h1.line4':'Vous Venez de Perdre','hero.h1.line5':'Une Autre','hero.h1.line6':'Vente.',
+    'hero.body':'Votre site obsolète et lent <strong>repousse silencieusement des clients payants</strong> — chaque heure qu\'il reste en ligne. Nous le reconstruisons en quelque chose qui travaille aussi dur que vous. <strong>En 7 jours. Sans excuses.</strong>',
+    'hero.cta.main':'Mon Audit Gratuit Maintenant','hero.cta.email':'Nous écrire',
+    'trust.noContracts':'Sans contrats','trust.delivery':'Livraison en 7 jours','trust.audit':'Audit gratuit d\'abord',
+    'offer.title':'Choisissez Votre Forfait',
+    'offer.desc':'Écrivez-nous et recevez un audit gratuit en 2 heures. Nous vous montrerons exactement ce qui est cassé — sans dépenser un centime.',
+    'offer.urgency':'Seulement 3 places ce mois — 2 déjà prises',
+    'offer.cta.main':'Nous écrire sur WhatsApp →','offer.cta.email':'Ou envoyer un email',
+    'offer.note':'Audit gratuit · Sans engagement · Réponse en 2 heures',
+    'plan.landing.name':'Page d\'Atterrissage','plan.landing.desc':'Une page · Livraison en 7 jours',
+    'plan.full.name':'Site Complet','plan.full.desc':'Jusqu\'à 5 pages · Livraison en 10 jours',
+    'plan.ai.name':'Site + Agent IA','plan.ai.desc':'Site complet + chatbot IA 24/7','plan.ai.badge':'Plus populaire',
+    'pain.label':'La Vérité Que Personne Ne Vous Dit','pain.title.1':'Votre Site N\'Est Pas Seulement','pain.title.2':'Moche — Il Coûte Cher.',
+    'pain.subtitle':'Chaque visiteur qui repart parce que votre site est lent, cassé ou peu fiable est de l\'argent perdu.',
+    'pain.1.title':'Il Charge Comme en 2009','pain.1.body':'53% des visiteurs partent si une page prend plus de 3 secondes. Votre site prend probablement 5+.','pain.1.cost':'-7% conversions par seconde supplémentaire',
+    'pain.2.title':'Cassé sur Chaque Mobile','pain.2.body':'Plus de 60% de vos visiteurs sont sur mobile. Si les boutons ne marchent pas — ils ferment l\'onglet.','pain.2.cost':'60%+ du trafic est mobile',
+    'pain.3.title':'Google Vous a Oublié','pain.3.body':'91% des gens ne passent jamais à la page 2. Vos concurrents capturent chaque client qui cherche ce que vous vendez.','pain.3.cost':'91% ne vont jamais en page 2',
+    'how.label':'Comment Ça Marche','how.title.1':'Trois Étapes.','how.title.2':'Sans Attente. Sans Drama.',
+    'how.subtitle':'Nous l\'avons fait assez de fois pour rendre le processus parfait. Vous ne vous demanderez jamais ce qui se passe.',
+    'step.1.title':'Audit Gratuit','step.1.body':'Écrivez-nous. Nous analysons votre site actuel et vous disons exactement ce qui cloche. Sans pression.','step.1.tag':'Réponse le jour même',
+    'step.2.title':'On Construit Vite','step.2.body':'Vous approuvez la direction. On exécute — design moderne, chargement ultra rapide, mobile-first, SEO dès le premier jour.','step.2.tag':'Livraison en 7–14 jours',
+    'step.3.title':'Tout Est à Vous. On Lance.','step.3.body':'Votre site est mis en ligne. Vous recevez chaque fichier, chaque identifiant. Pas de frais récurrents.','step.3.tag':'Remise complète + lancement',
+    'results.label':'Travail Réel','results.title.1':'Voilà à Quoi Ressemble','results.title.2':'Une Refonte','results.title.3':'de Site',
+    'results.subtitle':'China Garden Aalst — un restaurant belge avec 40 ans d\'histoire, piégé derrière un site qui repoussait les clients.','results.viewSite':'Voir le site en direct →',
+    'ba.before':'Avant','ba.after':'Après','ba.before.listTitle':'Ce qui leur coûtait','ba.after.listTitle':'Ce que nous avons construit',
+    'ba.before.1':'Mise en page bureau uniquement — cassée sur mobile','ba.before.2':'Aucun appel à l\'action clair','ba.before.3':'Menus imbriqués sur 8 niveaux — impossible à naviguer','ba.before.4':'Zéro structure SEO — invisible pour les moteurs',
+    'ba.after.1':'Mobile-first, parfait sur chaque appareil','ba.after.2':'Hero avec CTA de réservation visible immédiatement','ba.after.3':'Navigation claire — trouvez tout en un clic','ba.after.4':'SEO complet — structuré, indexé et bien classé',
+    'stat.load':'Temps de Chargement','stat.conv':'Conversion','stat.rank':'Classement Google','stat.bounce':'Rebond',
+    'pricing.label':'Tarifs','pricing.title.1':'Un Paiement.','pricing.title.2':'Vous ','pricing.title.3':'Possédez Tout.',
+    'pricing.subtitle':'Pas de frais mensuels. Pas de dépendance après le lancement. Un prix, tout inclus.',
+    'pricing.period':'Unique — sans contrat',
+    'pricing.landing.desc':'Une seule page à haute conversion qui fait parfaitement un travail — transformer les visiteurs en clients.',
+    'pricing.feat.design':'Design moderne personnalisé','pricing.feat.mobile':'Mobile-first, parfait sur tous les écrans','pricing.feat.seo':'SEO optimisé dès le premier jour','pricing.feat.form':'Formulaire de capture intégré','pricing.feat.analytics':'Google Analytics configuré',
+    'pricing.landing.delivery':'Livré en 7 jours','pricing.landing.cta':'Commencer — $650 →',
+    'pricing.full.desc':'Site multi-pages complet avec la structure, le design et la base technique pour concurrencer sérieusement.',
+    'pricing.full.feat1':'Jusqu\'à 5 pages personnalisées','pricing.full.feat2':'Section blog ou portfolio','pricing.full.feat3':'Contact complet + capture de leads','pricing.full.feat5':'Build optimisé pour la vitesse','pricing.full.delivery':'Livré en 10 jours','pricing.full.cta':'Commencer — $800 →',
+    'pricing.ai.badge':'Meilleur Rapport Qualité/Prix','pricing.ai.desc':'Tout du site complet, plus un assistant IA qui travaille 24/7, répond aux questions et capture des leads.',
+    'pricing.ai.feat1':'Tout du plan $800','pricing.ai.feat2':'Chatbot IA formé sur votre entreprise','pricing.ai.feat3':'Support automatisé 24/7','pricing.ai.feat4':'Capture + qualification de leads','pricing.ai.feat5':'Tableau de bord performance','pricing.ai.delivery':'Livré en 14 jours','pricing.ai.cta':'Commencer — $1200 →',
+    'faq.label':'FAQ','faq.title.1':'Vraies Questions.','faq.title.2':'Réponses Directes.',
+    'faq.1.q':'Que dois-je fournir?','faq.1.a':'Le nom de votre entreprise, ce que vous faites et votre audience. Si vous avez un logo et des couleurs, amenez-les. <strong>Nous gérons tout le reste</strong>.',
+    'faq.2.q':'Et si je n\'aime pas le design?','faq.2.a':'Chaque forfait inclut <strong>2 tours complets de révisions</strong>. Nous validons la direction ensemble avant de construire.',
+    'faq.3.q':'Le délai de 7 jours est-il réel?','faq.3.a':'Oui. Landing en 7 jours, site complet en 10, plan IA en 14. <strong>Nous n\'avons jamais raté un délai</strong> quand le client fournit les matériaux à temps.',
+    'faq.4.q':'Vous occupez-vous de l\'hébergement?','faq.4.a':'Nous construisons et déployons. <strong>Vous possédez 100%</strong> — fichiers, code, identifiants.',
+    'faq.5.q':'Que fait le chatbot IA?','faq.5.a':'Il est formé sur votre entreprise. Il répond aux questions, <strong>capture et qualifie les leads</strong>, et vous remonte les cas complexes.',
+    'faq.6.q':'Travaillez-vous avec des clients internationaux?','faq.6.a':'100% à distance. Nous avons livré pour des clients en Europe, au Moyen-Orient et au-delà. Tout via <strong>WhatsApp et email</strong>.',
+    'reviews.label':'Résultats Clients','reviews.title.1':'Ils Ont Dit Oui.','reviews.title.2':'Puis ','reviews.title.3':'Leurs Chiffres ont Changé.',
+    'reviews.verified':'Avis Clients Vérifiés',
+    'review.1.text':'"Pendant des années notre site était une honte. En 10 jours, Mahotech a livré quelque chose dont nous sommes fiers. Les réservations mobiles sont passées de presque rien à un flux quotidien régulier."',
+    'review.1.role':'Restaurant — Hofstade, Belgique',
+    'review.2.text':'"Nous étions sceptiques. Mahotech a livré un site entièrement personnalisé, rapide et professionnel qui a généré des leads dès la première semaine."',
+    'review.2.role':'Entreprise de Services Internationaux',
+    'review.viewSite':'Voir le nouveau site','review.nda':'Site sous NDA','review.verified':'Vérifié',
+    'cta.eyebrow':'Cette place ne durera pas longtemps',
+    'cta.title.1':'Arrêtez de Regarder','cta.title.2':'Les Clients Choisir','cta.title.3':'Un Autre.',
+    'cta.subtitle':'Chaque jour que votre ancien site reste en ligne est un autre jour où vous offrez du business à vos concurrents. La solution prend un message.',
+    'cta.urgency':'1 place de projet restante ce mois',
+    'cta.btn.main':'Audit Gratuit sur WhatsApp →','cta.btn.email':'Envoyer un Email',
+    'cta.note':'<strong>Sans engagement. Sans pression.</strong> Si nous ne sommes pas la bonne option, vous repartirez en sachant exactement ce qui cloche.',
+    'footer.tagline':'Nous transformons des sites obsolètes en actifs numériques à haute conversion pour les entreprises sérieuses.',
+    'footer.services':'Services','footer.company':'Entreprise','footer.contact':'Contact','footer.caseStudies':'Études de Cas',
+    'footer.copy':'© 2026 MAHOTECH — Construit pour les entreprises qui refusent d\'être invisibles.',
+  }
+};
+
+/* ─── TRANSLATION ENGINE ─── */
+let currentLang = 'en';
+
+function applyTranslations(lang) {
+  const t = T[lang]; if (!t) return;
+  currentLang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (t[k] !== undefined) el.textContent = t[k];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const k = el.dataset.i18nHtml;
+    if (t[k] !== undefined) el.innerHTML = t[k];
+  });
+  // Update all lang buttons across desktop + mobile
+  document.querySelectorAll('.nav-lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+}
+
+// Attach language button handlers (desktop + mobile)
+document.querySelectorAll('.nav-lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const lang = btn.dataset.lang;
+    document.body.style.opacity = '0.82';
+    setTimeout(() => {
+      applyTranslations(lang);
+      document.body.style.transition = 'opacity .2s';
+      document.body.style.opacity = '1';
+      setTimeout(() => { document.body.style.transition = ''; }, 200);
+    }, 130);
+  });
+});
+
+applyTranslations('en');
+
+/* ─── MOBILE MENU ─── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+// Close menu when clicking links inside
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+
+/* ─── SCROLL REVEAL ─── */
+const revObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revObs.unobserve(e.target); }});
+}, { threshold: 0.07 });
+document.querySelectorAll('.reveal').forEach((el, i) => {
+  el.style.transitionDelay = `${i * 0.035}s`;
+  revObs.observe(el);
+});
+
+/* ─── SMOOTH SCROLL ─── */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (href === '#') return;
+    e.preventDefault();
+    const target = document.querySelector(href);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+  });
+});
+</script> 
+</body>
+</html>
